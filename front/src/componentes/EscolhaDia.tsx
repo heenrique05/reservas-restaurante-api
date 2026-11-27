@@ -47,6 +47,8 @@ export function EscolhaDia({ dia, pessoas, carregando, onMudarDia, onMudarPessoa
       <button type="submit" className="botao" disabled={carregando || !dia}>
         {carregando ? 'Procurando...' : 'Ver horários'}
       </button>
+
+      <p className="dica-grupo">Mais de {MAX_PESSOAS} pessoas? Fale com a gente pelo WhatsApp que a casa monta o espaço.</p>
     </form>
   );
 }

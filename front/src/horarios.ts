@@ -4,7 +4,7 @@
 export const PRIMEIRO = 11 * 60;
 export const ULTIMO = 22 * 60 + 30;
 export const INTERVALO = 30;
-export const MAX_PESSOAS = 20;
+export const MAX_PESSOAS = 8; // o mesmo limite da API (config/regras.ts)
 export const ANTECEDENCIA_MAX_DIAS = 60;
 
 const UM_DIA_MS = 24 * 60 * 60 * 1000;

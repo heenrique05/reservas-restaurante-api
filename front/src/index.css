@@ -377,3 +377,5 @@ th { color: var(--tinta-suave); font-weight: 600; font-size: 0.8rem; }
   background: var(--brasa); animation: pulsar 1s ease-in-out infinite alternate;
 }
 @keyframes pulsar { from { opacity: 0.3; } to { opacity: 1; } }
+
+.dica-grupo { grid-column: 1 / -1; margin: -4px 0 0; font-size: 0.82rem; color: var(--tinta-suave); }

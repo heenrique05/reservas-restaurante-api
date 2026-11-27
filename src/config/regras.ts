@@ -6,7 +6,7 @@ export const regras = {
   folgaEntreReservasMin: 15, // tempo para limpar e arrumar a mesa antes da próxima reserva
   prazoSinalMin: 5, // quem reserva direto está com o celular na mão: 5 minutos para pagar
   prazoSinalFilaMin: 15, // quem ganha a mesa pela fila precisa ver o aviso primeiro: 15 minutos
-  maxPessoas: 20,
+  maxPessoas: 8, // restaurante intimista: grupos maiores falam direto com a casa
   antecedenciaMaxDias: 60, // até quantos dias à frente dá para reservar
   fuso: '-03:00', // horário de Brasília
   abertura: '11:00',

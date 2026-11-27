@@ -293,3 +293,51 @@ th { color: var(--tinta-suave); font-weight: 600; font-size: 0.8rem; }
   .seletor-dia > div { order: -1; width: 100%; }
   .seletor-dia input { margin-left: 0; flex: 1; }
 }
+
+/* ---------- Mesas e equipe ---------- */
+.mesas { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
+.mesa {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 10px;
+  padding: 16px; border-radius: var(--raio);
+  background: #fffaf3; border: 1px solid var(--linha);
+}
+.mesa.desativada { opacity: 0.6; border-style: dashed; }
+.mesa-numero { margin: 0; font-family: Georgia, serif; font-size: 1.3rem; font-weight: 700; }
+.mesa-lugares { flex-direction: row; align-items: center; gap: 8px; }
+.mesa-lugares select { width: auto; padding: 6px 8px; }
+.mesa-lugares-texto { margin: 0; color: var(--tinta-suave); }
+
+.formulario-linha { display: grid; grid-template-columns: 1fr 1fr auto; gap: 14px; align-items: end; }
+.formulario-linha h3, .formulario-linha .erros { grid-column: 1 / -1; margin: 0; }
+
+.linha-equipe { grid-template-columns: 44px 1fr auto auto; }
+.avatar {
+  width: 40px; height: 40px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--papel-escuro); color: var(--brasa);
+  font-family: Georgia, serif; font-weight: 700; font-size: 1.1rem;
+}
+.desde { color: var(--tinta-suave); font-size: 0.82rem; white-space: nowrap; }
+.campos-dois { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+@media (max-width: 720px) {
+  .formulario-linha, .campos-dois { grid-template-columns: 1fr; }
+  .linha-equipe { grid-template-columns: 44px 1fr; }
+  .linha-equipe .etiqueta-status { grid-column: 2; justify-self: start; }
+  .linha-equipe .desde { grid-column: 2; }
+}
+
+/* ---------- Aviso de servidor acordando ---------- */
+.aviso-servidor {
+  position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 18px; border-radius: 99px;
+  background: var(--tinta); color: var(--papel);
+  font-size: 0.9rem; box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+  z-index: 10; max-width: calc(100% - 32px);
+}
+.bolinha {
+  width: 10px; height: 10px; border-radius: 50%; flex: none;
+  background: #e9925f; animation: pulsar 1s ease-in-out infinite alternate;
+}
+@keyframes pulsar { from { opacity: 0.3; } to { opacity: 1; } }

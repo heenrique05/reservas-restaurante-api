@@ -79,3 +79,7 @@ export type Relatorio = {
   horariosMaisProcurados: { horario: string; reservas: number }[];
   listaEspera: Record<StatusEspera, number> & { total: number };
 };
+
+export type Mesa = { id: number; numero: number; lugares: number; ativa: boolean };
+export type PessoaDaEquipe = Usuario & { criadoEm: string };
+export type NovaPessoa = { nome: string; email: string; senha: string; papel: Papel };

@@ -20,7 +20,9 @@ export function LayoutPainel() {
             Reservas
           </NavLink>
           <NavLink to="/painel/fila">Lista de espera</NavLink>
+          <NavLink to="/painel/mesas">Mesas</NavLink>
           {usuario.papel === 'dono' && <NavLink to="/painel/relatorio">Relatório</NavLink>}
+          {usuario.papel === 'dono' && <NavLink to="/painel/equipe">Equipe</NavLink>}
         </nav>
         <button type="button" className="botao secundario pequeno" onClick={sair}>
           Sair

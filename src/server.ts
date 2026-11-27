@@ -1,5 +1,6 @@
 import app from './app';
 import { reservaService } from './container';
+import { Database } from './database/conexao';
 
 const porta = Number(process.env.PORT) || 3001;
 const A_CADA_MS = 30 * 1000;
@@ -18,8 +19,16 @@ async function expirarSinaisVencidos() {
   }
 }
 
-app.listen(porta, () => {
-  console.log(`API rodando em http://localhost:${porta}`);
+const servidor = app.listen(porta, () => {
+  console.log(`API rodando na porta ${porta}`);
   void expirarSinaisVencidos();
   setInterval(expirarSinaisVencidos, A_CADA_MS);
+});
+
+// Quando o Render desliga ou reinicia a API, ela termina os pedidos em andamento
+// e fecha a conexão com o banco direitinho, em vez de cair no meio de uma consulta.
+process.on('SIGTERM', () => {
+  servidor.close(() => {
+    void Database.fechar().finally(() => process.exit(0));
+  });
 });

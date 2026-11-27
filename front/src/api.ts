@@ -3,6 +3,9 @@ import type {
   EntradaDaFila,
   EntradaEspera,
   HorarioLivre,
+  Mesa,
+  NovaPessoa,
+  PessoaDaEquipe,
   Relatorio,
   Reserva,
   ReservaDoPainel,
@@ -36,6 +39,12 @@ export function usarToken(novo: string | null, quandoVencer?: () => void) {
 // Toda chamada passa por aqui: monta o pedido, põe o token, lê o JSON e trata o erro num lugar só.
 async function chamar<T>(caminho: string, opcoes: RequestInit = {}): Promise<{ dados: T; mensagem: string }> {
   let resposta: Response;
+  // Se a resposta demorar mais de 4 segundos, avisa a tela (veja AvisoServidor.tsx).
+  let demorou = false;
+  const relogio = setTimeout(() => {
+    demorou = true;
+    avisarDemora(+1);
+  }, 4000);
   try {
     resposta = await fetch(`${BASE}${caminho}`, {
       ...opcoes,
@@ -47,6 +56,9 @@ async function chamar<T>(caminho: string, opcoes: RequestInit = {}): Promise<{ d
     });
   } catch {
     throw new ErroApi('Não foi possível falar com o restaurante. Confira se a API está ligada.', 0);
+  } finally {
+    clearTimeout(relogio);
+    if (demorou) avisarDemora(-1);
   }
 
   const corpo = (await resposta.json().catch(() => ({}))) as RespostaApi<T>;
@@ -56,6 +68,13 @@ async function chamar<T>(caminho: string, opcoes: RequestInit = {}): Promise<{ d
     throw new ErroApi(corpo.mensagem ?? 'Algo deu errado. Tente de novo.', resposta.status);
   }
   return { dados: corpo.dados as T, mensagem: corpo.mensagem ?? '' };
+}
+
+// Conta quantos pedidos estão demorando (o painel faz vários ao mesmo tempo).
+let pedidosLentos = 0;
+function avisarDemora(mudanca: 1 | -1) {
+  pedidosLentos += mudanca;
+  window.dispatchEvent(new CustomEvent('api-demorando', { detail: pedidosLentos > 0 }));
 }
 
 const enviar = (metodo: string, corpo?: unknown): RequestInit => ({
@@ -88,6 +107,16 @@ export const api = {
   tirarDaFila: (id: number) => chamar<EntradaDaFila>(`/lista-espera/${id}/cancelar`, enviar('PATCH')),
 
   relatorio: (de: string, ate: string) => chamar<Relatorio>(`/relatorios?de=${de}&ate=${ate}`),
+
+  mesas: () => chamar<Mesa[]>('/mesas'),
+
+  novaMesa: (numero: number, lugares: number) => chamar<Mesa>('/mesas', enviar('POST', { numero, lugares })),
+
+  editarMesa: (id: number, dados: Partial<Omit<Mesa, 'id'>>) => chamar<Mesa>(`/mesas/${id}`, enviar('PATCH', dados)),
+
+  equipe: () => chamar<PessoaDaEquipe[]>('/usuarios'),
+
+  cadastrarPessoa: (pessoa: NovaPessoa) => chamar<PessoaDaEquipe>('/usuarios', enviar('POST', pessoa)),
 };
 
 // Campo opcional vazio não vai: a API entende "não informado".

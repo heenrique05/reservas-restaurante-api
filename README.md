@@ -189,7 +189,24 @@ O service depende de uma interface de repositório, e não do Knex direto. Por i
 - [ ] Sinal por Pix com webhook
 - [x] Site do cliente em React: escolher dia, ver horários, reservar ou entrar na fila
 - [x] Painel do restaurante em React: login, reservas do dia, lista de espera e relatório
+- [x] Mesas e equipe pelo painel (só o dono altera)
+- [x] Pronto pra produção: limite de tentativas, testes no GitHub Actions e deploy no Render
 - [ ] Publicação
+
+## Publicação (Render + Neon)
+
+O arquivo [`render.yaml`](render.yaml) sobe tudo de uma vez no [Render](https://render.com), no plano grátis:
+
+- **casa-brasa-api**: a API. Ao ligar, roda as migrations que faltam e depois o servidor
+- **casa-brasa**: o site em React, como arquivos estáticos
+
+O banco fica no Neon. No Render, só as duas URLs do Neon são preenchidas à mão; o `JWT_SECRET` o próprio Render sorteia.
+
+No plano grátis, a API dorme depois de 15 minutos sem uso e leva até 1 minuto pra acordar. O site mostra um aviso enquanto isso. Uma reserva vencida nunca segura a mesa, mesmo com a API dormindo: a conta é feita na hora da consulta.
+
+## Testes automáticos no GitHub
+
+A cada push, o GitHub Actions ([`.github/workflows/testes.yml`](.github/workflows/testes.yml)) sobe um PostgreSQL, roda todos os testes da API (inclusive os de integração) e confere se o site compila.
 
 ## Autor
 

@@ -64,6 +64,8 @@ export const openapi = {
       `- Cada reserva ocupa a mesa por ${duracao(regras.duracaoReservaMin)}, mais ${duracao(regras.folgaEntreReservasMin)} de folga para arrumar a mesa`,
       `- ${regras.prazoSinalMin} minutos para pagar o sinal (${regras.prazoSinalFilaMin} para quem ganha a mesa pela lista de espera). Não pagou, a reserva expira sozinha`,
       '',
+      '**Limite de tentativas:** login e cadastro aceitam 10 pedidos a cada 15 minutos por IP; reserva e lista de espera, 20. Passou disso, a resposta é 429.',
+      '',
       '**Para testar as rotas com cadeado:** faça login em `POST /tokens`, copie o `token` da resposta, clique em **Authorize** e cole.',
     ].join('\n'),
   },

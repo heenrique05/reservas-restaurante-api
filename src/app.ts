@@ -18,6 +18,10 @@ const origensPermitidas = (process.env.CORS_ORIGINS ?? '').split(',').filter(Boo
 
 const app = express();
 
+// No Render a API fica atrás de um proxy. Isso faz o Express enxergar o IP real
+// de quem chama (o limite de tentativas conta por IP).
+app.set('trust proxy', 1);
+
 app.use(helmet());
 // Quem pode chamar a API pelo navegador: os endereços do CORS_ORIGINS (o front)
 // e a própria API (a página do Swagger em /docs, com o "Try it out").

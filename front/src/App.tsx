@@ -2,8 +2,10 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import { useAuth } from './auth';
 import { Reservar } from './paginas/Reservar';
 import { Entrar } from './painel/Entrar';
+import { Equipe } from './painel/Equipe';
 import { FilaDoDia } from './painel/FilaDoDia';
 import { LayoutPainel } from './painel/LayoutPainel';
+import { MesasDoSalao } from './painel/MesasDoSalao';
 import { RelatorioDoMes } from './painel/RelatorioDoMes';
 import { ReservasDoDia } from './painel/ReservasDoDia';
 
@@ -20,10 +22,10 @@ export default function App() {
       <Route path="/painel" element={usuario ? <LayoutPainel /> : <Navigate to="/painel/entrar" replace />}>
         <Route index element={<ReservasDoDia />} />
         <Route path="fila" element={<FilaDoDia />} />
-        <Route
-          path="relatorio"
-          element={usuario?.papel === 'dono' ? <RelatorioDoMes /> : <Navigate to="/painel" replace />}
-        />
+        <Route path="mesas" element={<MesasDoSalao />} />
+        {/* Relatório e equipe: só o dono. A API também confere, isso aqui só esconde a tela. */}
+        <Route path="relatorio" element={usuario?.papel === 'dono' ? <RelatorioDoMes /> : <Navigate to="/painel" replace />} />
+        <Route path="equipe" element={usuario?.papel === 'dono' ? <Equipe /> : <Navigate to="/painel" replace />} />
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />

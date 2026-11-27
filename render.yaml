@@ -1,0 +1,48 @@
+# Configuração do Render (Blueprint): sobe a API e o site de uma vez.
+# No Render: New > Blueprint > escolher este repositório.
+# O banco continua no Neon: as senhas dele são preenchidas à mão no painel do Render (sync: false).
+
+services:
+  # ---------- API (Node + Express) ----------
+  - type: web
+    name: casa-brasa-api
+    runtime: node
+    plan: free
+    region: virginia
+    buildCommand: npm ci && npm run build
+    # Antes de ligar, aplica as migrations que faltam no banco.
+    startCommand: npm run db:migrate:prod && npm start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATABASE_URL # Neon, conexão direta (usada pelas migrations)
+        sync: false
+      - key: DATABASE_URL_POOLED # Neon, conexão com pooler (usada pela API)
+        sync: false
+      - key: JWT_SECRET # o próprio Render sorteia um segredo longo e aleatório
+        generateValue: true
+      - key: JWT_EXPIRACAO
+        value: 1d
+      - key: CORS_ORIGINS # o endereço do site (o serviço de baixo)
+        value: https://casa-brasa.onrender.com
+
+  # ---------- Site (React, arquivos estáticos) ----------
+  - type: web
+    name: casa-brasa
+    runtime: static
+    rootDir: front
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: VITE_API_URL # o endereço da API (o serviço de cima)
+        value: https://casa-brasa-api.onrender.com
+    # O React Router cuida dos endereços (/painel, /painel/fila...): todos abrem o index.html.
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    headers:
+      - path: /*
+        name: X-Frame-Options
+        value: DENY

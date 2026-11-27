@@ -16,6 +16,8 @@ Se duas pessoas tentarem a última mesa ao mesmo tempo, a API recusa a segunda (
 - **Entrar** com e-mail e senha da equipe (o token do login fica guardado no navegador)
 - **Reservas do dia**: quem vem, a que horas, em qual mesa, com os botões *Sinal pago*, *Chegou*, *Não veio* e *Cancelar*. Atualiza sozinha a cada 30 segundos
 - **Lista de espera** do dia, por horário e na ordem de chegada
+- **Mesas**: todos veem; só o dono cadastra, muda os lugares e desativa
+- **Equipe** (só o dono): quem tem acesso ao painel e cadastro de funcionários
 - **Relatório do mês** (só o dono): totais, taxa de faltas, horários mais procurados e o dia a dia
 
 Quando uma reserva é cancelada, a API passa a mesa para o primeiro da fila, e o painel avisa.
@@ -50,7 +52,10 @@ src/
     ReservasDoDia.tsx    reservas do dia e os botões de status
     FilaDoDia.tsx        lista de espera
     RelatorioDoMes.tsx   relatório do dono
+    MesasDoSalao.tsx     mesas do restaurante
+    Equipe.tsx           equipe e cadastro de funcionários
     useCarregar.ts       hook que busca dados e recarrega sozinho
+  AvisoServidor.tsx aviso de "acordando o servidor" (plano grátis do Render)
   componentes/
     EscolhaDia.tsx         dia e pessoas
     GradeHorarios.tsx      os horários livres e lotados

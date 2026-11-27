@@ -197,8 +197,8 @@ O service depende de uma interface de repositório, e não do Knex direto. Por i
 
 O arquivo [`render.yaml`](render.yaml) sobe tudo de uma vez no [Render](https://render.com), no plano grátis:
 
-- **casa-brasa-api**: a API. Ao ligar, roda as migrations que faltam e depois o servidor
-- **casa-brasa**: o site em React, como arquivos estáticos
+- **imperio-da-brasa-api**: a API. Ao ligar, roda as migrations que faltam e depois o servidor
+- **imperio-da-brasa**: o site em React, como arquivos estáticos
 
 O banco fica no Neon. No Render, só as duas URLs do Neon são preenchidas à mão; o `JWT_SECRET` o próprio Render sorteia.
 

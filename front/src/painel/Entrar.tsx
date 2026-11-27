@@ -26,7 +26,7 @@ export function Entrar() {
   return (
     <div className="pagina entrar">
       <header className="topo">
-        <p className="marca">Casa Brasa</p>
+        <p className="marca">Império da Brasa</p>
         <h1>Área do restaurante</h1>
         <p className="subtitulo">Entre com o e-mail e a senha da equipe.</p>
       </header>

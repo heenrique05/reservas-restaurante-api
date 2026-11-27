@@ -10,7 +10,7 @@ export function LayoutPainel() {
     <div className="painel">
       <header className="painel-topo">
         <div>
-          <p className="marca">Casa Brasa · painel</p>
+          <p className="marca">Império da Brasa · painel</p>
           <p className="quem">
             {usuario.nome} <span className="selo">{usuario.papel === 'dono' ? 'Dono' : 'Equipe'}</span>
           </p>

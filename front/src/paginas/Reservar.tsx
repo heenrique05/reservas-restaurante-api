@@ -83,7 +83,7 @@ export function Reservar() {
   return (
     <div className="pagina">
       <header className="topo">
-        <p className="marca">Casa Brasa</p>
+        <p className="marca">Império da Brasa</p>
         <h1>Reserve sua mesa</h1>
         <p className="subtitulo">Aberto todos os dias, das 11h à 1h. Cada reserva garante a mesa por 2h30.</p>
       </header>

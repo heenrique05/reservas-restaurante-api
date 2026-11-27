@@ -12,7 +12,7 @@ type Auth = {
   sair: () => void;
 };
 
-const CHAVE = 'casa-brasa:sessao';
+const CHAVE = 'imperio-da-brasa:sessao';
 const AuthContext = createContext<Auth | null>(null);
 
 function lerSessao(): Sessao | null {

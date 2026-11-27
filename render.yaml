@@ -5,7 +5,7 @@
 services:
   # ---------- API (Node + Express) ----------
   - type: web
-    name: casa-brasa-api
+    name: imperio-da-brasa-api
     runtime: node
     plan: free
     region: virginia
@@ -25,18 +25,18 @@ services:
       - key: JWT_EXPIRACAO
         value: 1d
       - key: CORS_ORIGINS # o endereço do site (o serviço de baixo)
-        value: https://casa-brasa.onrender.com
+        value: https://imperio-da-brasa.onrender.com
 
   # ---------- Site (React, arquivos estáticos) ----------
   - type: web
-    name: casa-brasa
+    name: imperio-da-brasa
     runtime: static
     rootDir: front
     buildCommand: npm ci && npm run build
     staticPublishPath: dist
     envVars:
       - key: VITE_API_URL # o endereço da API (o serviço de cima)
-        value: https://casa-brasa-api.onrender.com
+        value: https://imperio-da-brasa-api.onrender.com
     # O React Router cuida dos endereços (/painel, /painel/fila...): todos abrem o index.html.
     routes:
       - type: rewrite

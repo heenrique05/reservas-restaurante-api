@@ -22,7 +22,7 @@ API para um restaurante receber reservas online e diminuir as faltas. O cliente 
 - Validação com expressões regulares
 - Testes com Jest e Supertest
 - Documentação com Swagger (OpenAPI 3)
-- Front-end em React + Vite, na pasta [`front/`](front/README.md)
+- Front-end em React + Vite (tema escuro, logo próprio em SVG), na pasta [`front/`](front/README.md)
 
 ## Como rodar
 

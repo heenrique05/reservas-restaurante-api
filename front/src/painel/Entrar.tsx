@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../auth';
+import { Marca } from '../componentes/Logo';
 
 // Tela de login do painel. Manda e-mail e senha pra POST /tokens e guarda o token.
 export function Entrar() {
@@ -26,7 +27,7 @@ export function Entrar() {
   return (
     <div className="pagina entrar">
       <header className="topo">
-        <p className="marca">Império da Brasa</p>
+        <Marca />
         <h1>Área do restaurante</h1>
         <p className="subtitulo">Entre com o e-mail e a senha da equipe.</p>
       </header>

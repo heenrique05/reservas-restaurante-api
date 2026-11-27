@@ -2,7 +2,7 @@ import type { Request, Response } from 'express';
 import type { MesaService } from '../services/MesaService';
 import { ok } from '../tipos/resposta';
 import { validarId } from '../validacao/comuns';
-import { validarEdicaoMesa, validarNovaMesa } from '../validacao/mesas';
+import { validarEdicaoMesa, validarLoteMesas, validarNovaMesa } from '../validacao/mesas';
 
 export class MesaController {
   constructor(private readonly service: MesaService) {}
@@ -16,6 +16,12 @@ export class MesaController {
   store = async (req: Request, res: Response) => {
     const mesa = await this.service.criar(validarNovaMesa(req.body));
     res.status(201).json(ok(mesa, 'Mesa cadastrada'));
+  };
+
+  // POST /mesas/lote (várias de uma vez)
+  storeLote = async (req: Request, res: Response) => {
+    const mesas = await this.service.criarVarias(validarLoteMesas(req.body));
+    res.status(201).json(ok(mesas, `${mesas.length} mesa(s) cadastrada(s)`));
   };
 
   // PATCH /mesas/:id

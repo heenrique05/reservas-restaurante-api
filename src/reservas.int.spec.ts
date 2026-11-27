@@ -60,6 +60,23 @@ descrever('Mesas, reservas e lista de espera (integração)', () => {
     expect(comoFuncionario.status).toBe(403);
   });
 
+  it('should create a batch of tables, all or nothing', async () => {
+    const lote = (corpo: object) => request(app).post('/mesas/lote').set('Authorization', dono).send(corpo);
+
+    const vinte = await lote({ numeroInicial: 1, quantidade: 20, lugares: 2 });
+    expect(vinte.status).toBe(201);
+    expect(vinte.body.dados).toHaveLength(20);
+
+    // 15 a 24: os números 15 a 20 já existem, então nenhuma mesa nova pode entrar.
+    const repetido = await lote({ numeroInicial: 15, quantidade: 10, lugares: 4 });
+    expect(repetido.status).toBe(409);
+    const { total } = (await Database.conexao()('mesas').count({ total: '*' }).first()) as { total: string };
+    expect(Number(total)).toBe(20);
+
+    const comoFuncionario = await request(app).post('/mesas/lote').set('Authorization', funcionario).send({ numeroInicial: 50, quantidade: 2, lugares: 2 });
+    expect(comoFuncionario.status).toBe(403);
+  });
+
   it('should pick the smallest free table that fits the group', async () => {
     await criarMesa(1, 2);
     const mesa4 = await criarMesa(2, 4);

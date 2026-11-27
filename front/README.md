@@ -16,7 +16,7 @@ Se duas pessoas tentarem a última mesa ao mesmo tempo, a API recusa a segunda (
 - **Entrar** com e-mail e senha da equipe (o token do login fica guardado no navegador)
 - **Reservas do dia**: quem vem, a que horas, em qual mesa, com os botões *Sinal pago*, *Chegou*, *Não veio* e *Cancelar*. Atualiza sozinha a cada 30 segundos
 - **Lista de espera** do dia, por horário e na ordem de chegada
-- **Mesas**: todos veem; só o dono cadastra, muda os lugares e desativa
+- **Mesas**: todos veem; só o dono cadastra (uma ou até 50 de uma vez), muda os lugares e desativa
 - **Equipe** (só o dono): quem tem acesso ao painel e cadastro de funcionários
 - **Relatório do mês** (só o dono): totais, taxa de faltas, horários mais procurados e o dia a dia
 

@@ -10,4 +10,5 @@ const mesas = new MesaController(mesaService);
 export const mesaRoutes = Router();
 mesaRoutes.get('/', loginRequired, mesas.index);
 mesaRoutes.post('/', loginRequired, somenteDono, mesas.store);
+mesaRoutes.post('/lote', loginRequired, somenteDono, mesas.storeLote);
 mesaRoutes.patch('/:id', loginRequired, somenteDono, mesas.update);

@@ -112,6 +112,9 @@ export const api = {
 
   novaMesa: (numero: number, lugares: number) => chamar<Mesa>('/mesas', enviar('POST', { numero, lugares })),
 
+  mesasEmLote: (numeroInicial: number, quantidade: number, lugares: number) =>
+    chamar<Mesa[]>('/mesas/lote', enviar('POST', { numeroInicial, quantidade, lugares })),
+
   editarMesa: (id: number, dados: Partial<Omit<Mesa, 'id'>>) => chamar<Mesa>(`/mesas/${id}`, enviar('PATCH', dados)),
 
   equipe: () => chamar<PessoaDaEquipe[]>('/usuarios'),

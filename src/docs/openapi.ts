@@ -149,6 +149,22 @@ export const openapi = {
         },
       },
     },
+    '/mesas/lote': {
+      post: {
+        tags: ['Mesas'],
+        summary: 'Cadastra várias mesas de uma vez (números seguidos)',
+        description: 'Ex.: numeroInicial 1, quantidade 20, lugares 2 cria as mesas 1 a 20, todas de 2 lugares. Ou entram todas, ou nenhuma.',
+        security: comLogin,
+        requestBody: corpo(ref('LoteMesas'), { numeroInicial: 1, quantidade: 20, lugares: 2 }),
+        responses: {
+          201: sucesso('Mesas cadastradas', { type: 'array', items: ref('Mesa') }),
+          400: erro('Dados inválidos'),
+          401: erro401,
+          403: erro403,
+          409: erro('Algum dos números já está em uso'),
+        },
+      },
+    },
     '/mesas/{id}': {
       patch: {
         tags: ['Mesas'],
@@ -331,6 +347,15 @@ export const openapi = {
           numero: { type: 'integer', minimum: 1, maximum: 999 },
           lugares: { type: 'integer', minimum: 1, maximum: regras.maxPessoas },
           ativa: { type: 'boolean', default: true },
+        },
+      },
+      LoteMesas: {
+        type: 'object',
+        required: ['numeroInicial', 'quantidade', 'lugares'],
+        properties: {
+          numeroInicial: { type: 'integer', minimum: 1, maximum: 999 },
+          quantidade: { type: 'integer', minimum: 1, maximum: 50 },
+          lugares: { type: 'integer', minimum: 1, maximum: regras.maxPessoas },
         },
       },
       EditarMesa: {

@@ -1,5 +1,5 @@
 import { validarDia, validarNovaReserva, validarStatus } from './reservas';
-import { validarEdicaoMesa, validarNovaMesa } from './mesas';
+import { validarEdicaoMesa, validarLoteMesas, validarNovaMesa } from './mesas';
 
 const agora = new Date('2026-11-16T15:00:00-03:00');
 const valido = { nomeCliente: 'Maria', telefone: '(11) 98765-4321', pessoas: 4, dataHora: '2026-11-20T20:00:00-03:00' };
@@ -60,6 +60,18 @@ describe('validação de mesas', () => {
 
   it('should reject a table without seats', () => {
     expect(() => validarNovaMesa({ numero: 5, lugares: 0 })).toThrow('lugares');
+  });
+
+  it('should build a batch of tables with sequential numbers', () => {
+    const lote = validarLoteMesas({ numeroInicial: 10, quantidade: 3, lugares: 2 });
+
+    expect(lote.map((m) => m.numero)).toEqual([10, 11, 12]);
+    expect(lote.every((m) => m.lugares === 2 && m.ativa)).toBe(true);
+  });
+
+  it('should refuse a batch bigger than 50 or past table 999', () => {
+    expect(() => validarLoteMesas({ numeroInicial: 1, quantidade: 51, lugares: 2 })).toThrow('quantidade');
+    expect(() => validarLoteMesas({ numeroInicial: 990, quantidade: 20, lugares: 2 })).toThrow('999');
   });
 
   it('should require at least one field to edit', () => {

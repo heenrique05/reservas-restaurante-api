@@ -86,13 +86,23 @@ export function MesasDoSalao() {
         ))}
       </div>
 
-      {ehDono && <NovaMesa proximoNumero={(mesas.at(-1)?.numero ?? 0) + 1} aoCriar={recarregar} />}
+      {ehDono && (
+        <NovaMesa
+          proximoNumero={(mesas.at(-1)?.numero ?? 0) + 1}
+          aoCriar={async (texto) => {
+            setAviso(texto);
+            await recarregar();
+          }}
+        />
+      )}
     </section>
   );
 }
 
-function NovaMesa({ proximoNumero, aoCriar }: { proximoNumero: number; aoCriar: () => Promise<void> }) {
+// Cadastra uma mesa ou várias de uma vez (ex.: 20 mesas de 2 lugares, numeradas em sequência).
+function NovaMesa({ proximoNumero, aoCriar }: { proximoNumero: number; aoCriar: (aviso: string) => Promise<void> }) {
   const [numero, setNumero] = useState('');
+  const [quantidade, setQuantidade] = useState(1);
   const [lugares, setLugares] = useState(4);
   const [erro, setErro] = useState('');
   const [enviando, setEnviando] = useState(false);
@@ -102,9 +112,16 @@ function NovaMesa({ proximoNumero, aoCriar }: { proximoNumero: number; aoCriar: 
     setErro('');
     setEnviando(true);
     try {
-      await api.novaMesa(Number(numero || proximoNumero), lugares);
+      const inicio = Number(numero || proximoNumero);
+      if (quantidade > 1) {
+        const { dados } = await api.mesasEmLote(inicio, quantidade, lugares);
+        await aoCriar(`${dados.length} mesas de ${lugares} lugares cadastradas (mesas ${inicio} a ${inicio + dados.length - 1}).`);
+      } else {
+        await api.novaMesa(inicio, lugares);
+        await aoCriar(`Mesa ${inicio} cadastrada, com ${lugares} lugares.`);
+      }
       setNumero('');
-      await aoCriar();
+      setQuantidade(1);
     } catch (e) {
       setErro(e instanceof Error ? e.message : 'Não deu certo');
     } finally {
@@ -114,9 +131,9 @@ function NovaMesa({ proximoNumero, aoCriar }: { proximoNumero: number; aoCriar: 
 
   return (
     <form className="cartao formulario-linha" onSubmit={criar}>
-      <h3>Nova mesa</h3>
+      <h3>Cadastrar mesas</h3>
       <label>
-        <span>Número</span>
+        <span>{quantidade > 1 ? 'Número da primeira' : 'Número'}</span>
         <input
           type="number"
           min={1}
@@ -127,7 +144,11 @@ function NovaMesa({ proximoNumero, aoCriar }: { proximoNumero: number; aoCriar: 
         />
       </label>
       <label>
-        <span>Lugares</span>
+        <span>Quantas mesas</span>
+        <input type="number" min={1} max={50} value={quantidade} onChange={(e) => setQuantidade(Math.min(50, Math.max(1, Number(e.target.value) || 1)))} />
+      </label>
+      <label>
+        <span>Lugares cada</span>
         <select value={lugares} onChange={(e) => setLugares(Number(e.target.value))}>
           {Array.from({ length: MAX_PESSOAS }, (_, i) => i + 1).map((n) => (
             <option key={n} value={n}>
@@ -137,8 +158,14 @@ function NovaMesa({ proximoNumero, aoCriar }: { proximoNumero: number; aoCriar: 
         </select>
       </label>
       <button type="submit" className="botao" disabled={enviando}>
-        {enviando ? 'Salvando...' : 'Cadastrar mesa'}
+        {enviando ? 'Salvando...' : quantidade > 1 ? `Cadastrar ${quantidade} mesas` : 'Cadastrar mesa'}
       </button>
+      {quantidade > 1 && (
+        <p className="dica-grupo">
+          Vai criar as mesas {Number(numero || proximoNumero)} a {Number(numero || proximoNumero) + quantidade - 1}, todas com {lugares}{' '}
+          lugares.
+        </p>
+      )}
       {erro && <p className="erros">{erro}</p>}
     </form>
   );

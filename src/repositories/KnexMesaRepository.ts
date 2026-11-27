@@ -35,6 +35,20 @@ export class KnexMesaRepository implements MesaRepository {
     }
   }
 
+  // Um INSERT só com todas as mesas: ou entram todas, ou nenhuma
+  // (se um dos números já existir, o banco recusa o comando inteiro).
+  async criarVarias(lista: NovaMesa[]) {
+    try {
+      return await this.tabela.insert(lista).returning(COLUNAS);
+    } catch (erro) {
+      if ((erro as { code?: string }).code === VIOLACAO_UNICA) {
+        const ultimo = lista[lista.length - 1].numero;
+        throw Erros.conflito(`Algum número entre ${lista[0].numero} e ${ultimo} já está em uso. Escolha outro número inicial.`);
+      }
+      throw erro;
+    }
+  }
+
   async atualizar(id: number, dados: EditarMesa) {
     try {
       const [mesa] = await this.tabela.where({ id }).update(dados).returning(COLUNAS);

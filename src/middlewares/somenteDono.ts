@@ -1,9 +1,9 @@
 import type { RequestHandler } from 'express';
 import { Erros } from '../erros/AppError';
 
-// Vem sempre depois do loginRequired: ele diz quem é, este diz se pode.
-// 401 = não sei quem você é. 403 = sei quem é, mas você não pode.
+// Sempre depois do loginRequired. O visitante pode olhar, mas não alterar.
 export const somenteDono: RequestHandler = (req, _res, next) => {
-  if (req.usuarioPapel !== 'dono') throw Erros.semPermissao();
+  const visitanteSoOlhando = req.usuarioPapel === 'visitante' && req.method === 'GET';
+  if (req.usuarioPapel !== 'dono' && !visitanteSoOlhando) throw Erros.semPermissao();
   next();
 };

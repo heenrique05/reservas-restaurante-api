@@ -1,13 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
 
-// Um "hook" nosso: busca dados na API, guarda carregando/erro e recarrega a cada X segundos.
-// As telas do painel usam ele pra não repetir esse código.
+// Busca, guarda carregando/erro e, se pedir, recarrega de tempos em tempos.
 export function useCarregar<T>(buscar: () => Promise<T>, dependencias: unknown[], recarregarACadaSeg = 0) {
   const [dados, setDados] = useState<T | null>(null);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState('');
 
-  // Refaz a função de busca só quando as dependências mudam (ex.: o dia escolhido).
   const recarregar = useCallback(async () => {
     try {
       setDados(await buscar());

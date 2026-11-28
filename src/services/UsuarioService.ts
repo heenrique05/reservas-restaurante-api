@@ -7,19 +7,14 @@ import type { DadosCadastro, DadosLogin } from '../validacao/validadores';
 
 const RODADAS_BCRYPT = 10;
 
-// Tira a senha antes de qualquer resposta. O tipo avisa, mas quem tira de verdade é esta função.
 export function semSenha({ senhaHash: _senhaHash, ...publico }: Usuario): UsuarioPublico {
   return publico;
 }
 
-// As regras de cadastro e login. Não sabe nada de Express nem de Knex (SRP e DIP, seção 25).
 export class UsuarioService {
   constructor(private readonly repositorio: UsuarioRepository) {}
 
-  // Quem cadastra:
-  // - ninguém logado: só funciona no PRIMEIRO cadastro do sistema, que vira o dono;
-  // - um dono logado: cadastra a equipe (funcionário, ou outro dono se pedir);
-  // - um funcionário logado: não pode.
+  // Sem login, só o primeiro cadastro do sistema passa (e vira dono). Depois, só um dono cadastra.
   async cadastrar(dados: DadosCadastro, quemCadastra?: { papel: Papel }): Promise<UsuarioPublico> {
     if (quemCadastra && quemCadastra.papel !== 'dono') throw Erros.semPermissao();
 
@@ -28,7 +23,6 @@ export class UsuarioService {
 
     if (!quemCadastra) {
       const dono = await this.repositorio.criarPrimeiroDono(base);
-      // Já existe alguém: a mesma resposta para qualquer e-mail, sem contar quem tem cadastro.
       if (!dono) throw new AppError('Só o dono pode cadastrar novos usuários. Faça login como dono', 401);
       return semSenha(dono);
     }
@@ -44,7 +38,7 @@ export class UsuarioService {
     const usuario = await this.repositorio.buscarPorEmail(dados.email);
     const senhaConfere = usuario ? await bcrypt.compare(dados.senha, usuario.senhaHash) : false;
 
-    // Mesma mensagem nos dois casos, para ninguém descobrir quais e-mails têm cadastro.
+    // Mesma mensagem nos dois casos, pra não revelar quais e-mails existem.
     if (!usuario || !senhaConfere) throw new AppError('E-mail ou senha inválidos', 401);
 
     const token = gerarToken({ id: usuario.id, papel: usuario.papel });
@@ -55,6 +49,11 @@ export class UsuarioService {
     const usuario = await this.repositorio.buscarPorId(id);
     if (!usuario) throw Erros.naoEncontrado('Usuário');
     return semSenha(usuario);
+  }
+
+  async removerDaEquipe(id: number, quemRemove: number): Promise<void> {
+    if (id === quemRemove) throw new AppError('Você não pode remover a própria conta', 400);
+    if (!(await this.repositorio.remover(id))) throw Erros.naoEncontrado('Usuário');
   }
 
   async listarEquipe(): Promise<UsuarioPublico[]> {

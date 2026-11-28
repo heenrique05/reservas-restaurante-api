@@ -1,4 +1,4 @@
-// Os mesmos formatos que a API devolve. Datas chegam como texto (JSON não tem Date).
+// Datas chegam como string (JSON não tem Date).
 
 export type RespostaApi<T> = { sucesso: boolean; dados?: T; mensagem?: string };
 
@@ -28,17 +28,14 @@ export type EntradaEspera = {
   posicao: number;
 };
 
-// Um horário na grade: livre (dá pra reservar) ou lotado (dá pra entrar na fila).
 export type Horario = { horario: string; livre: boolean };
 
-// O resultado final que aparece na tela de confirmação.
 export type Resultado =
   | { tipo: 'reserva'; reserva: Reserva; mensagem: string }
   | { tipo: 'espera'; entrada: EntradaEspera; mensagem: string };
 
-// ---------- Painel do restaurante ----------
 
-export type Papel = 'dono' | 'funcionario';
+export type Papel = 'dono' | 'funcionario' | 'visitante';
 export type Usuario = { id: number; nome: string; email: string; papel: Papel };
 
 export type StatusReserva = 'aguardando_sinal' | 'confirmada' | 'cancelada' | 'concluida' | 'nao_compareceu' | 'expirada';
@@ -82,4 +79,4 @@ export type Relatorio = {
 
 export type Mesa = { id: number; numero: number; lugares: number; ativa: boolean };
 export type PessoaDaEquipe = Usuario & { criadoEm: string };
-export type NovaPessoa = { nome: string; email: string; senha: string; papel: Papel };
+export type NovaPessoa = { nome: string; email: string; senha: string; papel: 'dono' | 'funcionario' };

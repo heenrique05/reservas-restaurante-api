@@ -6,8 +6,7 @@ import type { Mesa } from '../tipos';
 import { Numero } from './ReservasDoDia';
 import { useCarregar } from './useCarregar';
 
-// As mesas do restaurante. Todo mundo da equipe vê; só o dono cadastra e altera.
-// Mesa desativada (em reforma, quebrada...) não recebe reserva nova, mas não some do histórico.
+// Todo mundo da equipe vê; só o dono altera.
 export function MesasDoSalao() {
   const { usuario } = useAuth();
   const ehDono = usuario?.papel === 'dono';
@@ -18,6 +17,21 @@ export function MesasDoSalao() {
   const mesas = [...(dados ?? [])].sort((a, b) => a.numero - b.numero);
   const ativas = mesas.filter((m) => m.ativa);
   const lugares = ativas.reduce((soma, m) => soma + m.lugares, 0);
+
+  async function apagar(mesa: Mesa) {
+    if (!window.confirm(`Apagar a mesa ${mesa.numero}? Isso não tem volta.`)) return;
+    setMexendo(mesa.id);
+    setAviso('');
+    try {
+      await api.apagarMesa(mesa.id);
+      setAviso(`Mesa ${mesa.numero} apagada.`);
+      await recarregar();
+    } catch (e) {
+      setAviso(e instanceof Error ? e.message : 'Não deu certo');
+    } finally {
+      setMexendo(null);
+    }
+  }
 
   async function alterar(mesa: Mesa, mudanca: Partial<Omit<Mesa, 'id'>>, texto: string) {
     setMexendo(mesa.id);
@@ -82,6 +96,11 @@ export function MesasDoSalao() {
                 {m.ativa ? 'Desativar' : 'Reativar'}
               </button>
             )}
+            {ehDono && (
+              <button type="button" className="link perigo" disabled={mexendo === m.id} onClick={() => apagar(m)}>
+                Apagar
+              </button>
+            )}
           </div>
         ))}
       </div>
@@ -99,7 +118,6 @@ export function MesasDoSalao() {
   );
 }
 
-// Cadastra uma mesa ou várias de uma vez (ex.: 20 mesas de 2 lugares, numeradas em sequência).
 function NovaMesa({ proximoNumero, aoCriar }: { proximoNumero: number; aoCriar: (aviso: string) => Promise<void> }) {
   const [numero, setNumero] = useState('');
   const [quantidade, setQuantidade] = useState(1);

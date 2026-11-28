@@ -4,12 +4,11 @@ import type { Relatorio, ResumoDoDia, StatusEspera, StatusReserva } from '../tip
 const TODOS_STATUS: StatusReserva[] = ['aguardando_sinal', 'confirmada', 'cancelada', 'concluida', 'nao_compareceu', 'expirada'];
 const STATUS_ESPERA: StatusEspera[] = ['aguardando', 'atendida', 'cancelada'];
 
-// Porcentagem com uma casa decimal. Sem base para calcular, devolve null (e não um 0 enganoso).
+// null quando não há base: 0% daria a impressão errada.
 function porcentagem(parte: number, total: number): number | null {
   return total === 0 ? null : Math.round((parte / total) * 1000) / 10;
 }
 
-// Transforma as linhas agrupadas pelo banco no relatório que o painel mostra.
 export class RelatorioService {
   constructor(private readonly repositorio: RelatorioRepository) {}
 
@@ -20,7 +19,7 @@ export class RelatorioService {
       this.repositorio.listaEsperaPorStatus(periodo.inicio, periodo.fim),
     ]);
 
-    // Totais por status, começando tudo em zero para nenhum status "sumir" do relatório.
+    // Tudo começa em zero pra nenhum status sumir do relatório.
     const reservas = Object.fromEntries(TODOS_STATUS.map((s) => [s, 0])) as Relatorio['reservas'];
     reservas.total = 0;
     let pessoasAtendidas = 0;
@@ -51,7 +50,7 @@ export class RelatorioService {
       periodo: { de: periodo.de, ate: periodo.ate },
       reservas,
       pessoasAtendidas,
-      // Faltas: entre quem tinha mesa garantida e o dia chegou (veio ou não veio), quantos não vieram.
+      // Faltas sobre quem tinha mesa garantida e o dia já chegou (veio ou não veio).
       taxaDeFaltas: porcentagem(reservas.nao_compareceu, reservas.concluida + reservas.nao_compareceu),
       taxaDeExpiracao: porcentagem(reservas.expirada, reservas.total),
       porDia: [...dias.values()].sort((a, b) => a.dia.localeCompare(b.dia)),

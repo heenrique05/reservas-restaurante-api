@@ -2,8 +2,7 @@ import type { DadosParaReservar, ReservaRepository } from '../repositories/Reser
 import type { NovaReserva, Reserva, StatusReserva } from '../tipos/dominio';
 import { ReservaService } from './ReservaService';
 
-// Mock (seção 26): um repositório de mentira que só guarda num array.
-// A escolha da mesa livre de verdade é testada no teste de integração, com o banco.
+// Repositório em memória. A escolha da mesa de verdade (SQL) fica no teste de integração.
 class ReservaRepositoryMock implements ReservaRepository {
   reservas: Reserva[] = [];
   temMesaLivre = true;

@@ -13,6 +13,7 @@ export const usuarioRoutes = Router();
 usuarioRoutes.post('/', limites.cadastro, loginOpcional, usuarios.store);
 usuarioRoutes.get('/', loginRequired, somenteDono, usuarios.index);
 usuarioRoutes.get('/eu', loginRequired, usuarios.perfil);
+usuarioRoutes.delete('/:id', loginRequired, somenteDono, usuarios.destroy);
 
 export const tokenRoutes = Router();
 tokenRoutes.post('/', limites.login, tokens.store);

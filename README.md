@@ -50,6 +50,7 @@ Com a API ligada, a documentação de todas as rotas fica em **http://localhost:
 | `npm run test:coverage` | Roda os testes e mostra quanto do código foi testado |
 | `npm run db:migrate` | Cria ou atualiza as tabelas do banco |
 | `npm run db:rollback` | Desfaz a última migration |
+| `npm run db:limpar` | Apaga reservas, lista de espera e mesas (os usuários ficam) |
 | `npm run typecheck` | Confere os tipos sem gerar arquivos |
 | `npm run build` | Gera a versão final na pasta `dist` |
 | `npm start` | Roda a versão gerada pelo build |
@@ -68,6 +69,15 @@ npm run dev
 
 Abra http://localhost:5173. Detalhes em [`front/README.md`](front/README.md).
 
+## Conta de demonstração
+
+Pra quem quer conhecer o painel sem cadastro:
+
+- **E-mail:** `visitante@imperiodabrasa.com`
+- **Senha:** `Visitante@2026`
+
+Ela vê tudo o que o dono vê, mas qualquer alteração é recusada pela API (403), e os telefones e e-mails dos clientes aparecem escondidos. A conta é criada pela migration `conta_visitante`. Na tela de login do painel tem um botão "Entrar como visitante".
+
 ## Rotas
 
 A lista completa, com exemplos e todas as respostas possíveis, está no Swagger em `/docs`.
@@ -77,10 +87,13 @@ A lista completa, com exemplos e todas as respostas possíveis, está no Swagger
 | GET | `/` | Não | Confere se a API está no ar |
 | POST | `/usuarios` | Só no 1º | O primeiro cadastro vira o **dono**. Depois, só o dono cadastra a equipe (`nome`, `email`, `senha`, `papel` opcional) |
 | GET | `/usuarios` | Dono | Lista a equipe |
+| DELETE | `/usuarios/:id` | Dono | Remove alguém da equipe (menos a própria conta) |
 | POST | `/tokens` | Não | Faz login (`email`, `senha`) e devolve o token |
 | GET | `/usuarios/eu` | Sim | Mostra os dados de quem está logado |
 | GET | `/mesas` | Sim | Lista as mesas |
 | POST | `/mesas` | Dono | Cadastra uma mesa (`numero`, `lugares`) |
+| POST | `/mesas/lote` | Dono | Cadastra até 50 mesas de uma vez (`numeroInicial`, `quantidade`, `lugares`) |
+| DELETE | `/mesas/:id` | Dono | Apaga uma mesa que nunca teve reserva |
 | PATCH | `/mesas/:id` | Dono | Altera ou desativa uma mesa (`numero`, `lugares`, `ativa`) |
 | POST | `/reservas` | Não | O cliente reserva (`nomeCliente`, `telefone`, `pessoas`, `dataHora`, `email` e `observacao` opcionais) |
 | GET | `/reservas?data=2026-11-20` | Sim | Reservas do dia, com o número da mesa |
@@ -120,7 +133,8 @@ Quando dá erro, `sucesso` vem `false` e a `mensagem` explica o motivo, sempre c
 - Reserva cancelada, concluída, expirada ou com falta libera a mesa, e a lista de espera é avisada
 - A data precisa vir com o fuso (`2026-11-20T20:00:00-03:00`), ser no futuro e no máximo 60 dias à frente
 - O status só anda para a frente: aguardando sinal → confirmada → concluída (ou falta); cancelar vale até a confirmação
-- Mesa não é apagada, é desativada, para não perder o histórico
+- Mesa com reserva no histórico não pode ser apagada, só desativada. Mesa nova, sem reservas, pode
+- Até 8 pessoas por reserva. Grupo maior combina direto com a casa
 
 **Duas pessoas pedindo a última mesa no mesmo segundo:** a reserva roda numa transaction que trava as mesas (`FOR UPDATE`). A segunda espera a primeira terminar e já enxerga a reserva dela. Há um teste que faz exatamente isso; sem a trava, ele falha em cerca de 1 a cada 4 execuções.
 
@@ -169,10 +183,13 @@ O service depende de uma interface de repositório, e não do Knex direto. Por i
 
 - Só o primeiro cadastro é aberto, e ele vira o dono. Dois "primeiros" cadastros ao mesmo tempo entram um de cada vez (advisory lock), então nunca nascem dois donos
 - Depois disso, só o dono cadastra gente nova; quem ele cadastra entra como funcionário, a não ser que ele peça outro dono
+- Senha com 8 caracteres ou mais, letra maiúscula, minúscula, número e caractere especial
 - A senha nunca é salva como foi digitada, só o hash do bcrypt, e o hash nunca sai nas respostas
 - E-mail repetido é barrado pela API e também pelo banco (coluna única)
 - O login responde a mesma mensagem para e-mail inexistente e senha errada
 - Token alterado ou vencido é recusado
+- Login e cadastro aceitam 10 tentativas a cada 15 minutos por IP; reservas sem login, 20
+- A conta de demonstração é só leitura, e quem bloqueia é a API, não a tela
 
 ## Etapas
 
@@ -189,7 +206,8 @@ O service depende de uma interface de repositório, e não do Knex direto. Por i
 - [ ] Sinal por Pix com webhook
 - [x] Site do cliente em React: escolher dia, ver horários, reservar ou entrar na fila
 - [x] Painel do restaurante em React: login, reservas do dia, lista de espera e relatório
-- [x] Mesas e equipe pelo painel (só o dono altera)
+- [x] Mesas e equipe pelo painel (só o dono altera), com cadastro de várias mesas de uma vez
+- [x] Senha forte, conta de demonstração só leitura e script pra limpar dados de teste
 - [x] Pronto pra produção: limite de tentativas, testes no GitHub Actions e deploy no Render
 - [ ] Publicação
 

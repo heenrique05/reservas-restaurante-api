@@ -1,11 +1,12 @@
 import { NavLink, Outlet } from 'react-router-dom';
-import { useAuth } from '../auth';
+import { permissoes, useAuth } from '../auth';
 import { Marca } from '../componentes/Logo';
 
-// A "moldura" do painel: o topo com o menu fica fixo e o miolo (Outlet) troca conforme o endereço.
 export function LayoutPainel() {
   const { usuario, sair } = useAuth();
   if (!usuario) return null;
+  const { veTudo, soLeitura } = permissoes(usuario);
+  const selo = { dono: 'Dono', funcionario: 'Equipe', visitante: 'Demonstração' }[usuario.papel];
 
   return (
     <div className="painel">
@@ -13,7 +14,7 @@ export function LayoutPainel() {
         <div>
           <Marca pequena />
           <p className="quem">
-            {usuario.nome} <span className="selo">{usuario.papel === 'dono' ? 'Dono' : 'Equipe'}</span>
+            {usuario.nome} <span className="selo">{selo}</span>
           </p>
         </div>
         <nav className="menu">
@@ -22,13 +23,19 @@ export function LayoutPainel() {
           </NavLink>
           <NavLink to="/painel/fila">Lista de espera</NavLink>
           <NavLink to="/painel/mesas">Mesas</NavLink>
-          {usuario.papel === 'dono' && <NavLink to="/painel/relatorio">Relatório</NavLink>}
-          {usuario.papel === 'dono' && <NavLink to="/painel/equipe">Equipe</NavLink>}
+          {veTudo && <NavLink to="/painel/relatorio">Relatório</NavLink>}
+          {veTudo && <NavLink to="/painel/equipe">Equipe</NavLink>}
         </nav>
         <button type="button" className="botao secundario pequeno" onClick={sair}>
           Sair
         </button>
       </header>
+
+      {soLeitura && (
+        <p className="faixa-demo">
+          Modo demonstração: dá pra ver tudo, mas não dá pra alterar nada. Os contatos dos clientes ficam escondidos.
+        </p>
+      )}
 
       <main className="painel-miolo">
         <Outlet />

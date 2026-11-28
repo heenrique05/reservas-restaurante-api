@@ -2,8 +2,8 @@ import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../auth';
 import { Marca } from '../componentes/Logo';
+import { CONTA_DEMO } from '../demo';
 
-// Tela de login do painel. Manda e-mail e senha pra POST /tokens e guarda o token.
 export function Entrar() {
   const { entrar } = useAuth();
   const [email, setEmail] = useState('');
@@ -13,11 +13,15 @@ export function Entrar() {
 
   async function enviar(e: FormEvent) {
     e.preventDefault();
+    await tentarEntrar(email.trim(), senha);
+  }
+
+  async function tentarEntrar(comEmail: string, comSenha: string) {
     setErro('');
     setEnviando(true);
     try {
-      await entrar(email.trim(), senha);
-      // Não precisa navegar: o App vê que tem usuário e leva pro painel sozinho.
+      await entrar(comEmail, comSenha);
+      // O App redireciona sozinho quando o usuário aparece.
     } catch (e) {
       setErro(e instanceof Error ? e.message : 'Não deu pra entrar');
       setEnviando(false);
@@ -46,6 +50,24 @@ export function Entrar() {
           {enviando ? 'Entrando...' : 'Entrar'}
         </button>
       </form>
+
+      <div className="cartao demo">
+        <p>
+          <strong>Só quer conhecer o painel?</strong> Entre com a conta de demonstração. Dá pra ver tudo, mas não dá pra
+          alterar nada.
+        </p>
+        <p className="credenciais">
+          {CONTA_DEMO.email} · {CONTA_DEMO.senha}
+        </p>
+        <button
+          type="button"
+          className="botao secundario"
+          disabled={enviando}
+          onClick={() => tentarEntrar(CONTA_DEMO.email, CONTA_DEMO.senha)}
+        >
+          Entrar como visitante
+        </button>
+      </div>
 
       <p className="rodape">
         <Link to="/">Voltar para a página de reservas</Link>

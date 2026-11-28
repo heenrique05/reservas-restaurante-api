@@ -1,8 +1,6 @@
 import type { StatusEspera, StatusReserva } from '../tipos';
 
-// Nome bonito de cada status e as ações que o painel oferece.
-// As ações seguem a mesma regra da API (TRANSICOES em config/regras.ts):
-// uma reserva cancelada, por exemplo, não volta a ser confirmada.
+// Os botões seguem TRANSICOES da API (config/regras.ts).
 
 export const NOME_STATUS: Record<StatusReserva, string> = {
   aguardando_sinal: 'Aguardando sinal',
@@ -19,7 +17,6 @@ export const NOME_ESPERA: Record<StatusEspera, string> = {
   cancelada: 'Saiu da fila',
 };
 
-// texto = o botão; feito = o aviso depois que deu certo.
 type Acao = { para: StatusReserva; texto: string; feito: string; perigo?: boolean };
 
 export const ACOES: Record<StatusReserva, Acao[]> = {

@@ -7,6 +7,6 @@ import { loginRequired } from '../middlewares/loginRequired';
 const reservas = new ReservaController(reservaService);
 
 export const reservaRoutes = Router();
-reservaRoutes.post('/', limites.reservaPublica, reservas.store); // o cliente reserva sem login
+reservaRoutes.post('/', limites.reservaPublica, reservas.store); // pública
 reservaRoutes.get('/', loginRequired, reservas.index);
 reservaRoutes.patch('/:id/status', loginRequired, reservas.alterarStatus);

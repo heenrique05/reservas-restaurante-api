@@ -5,11 +5,10 @@ import type { NovaReserva, StatusReserva } from '../tipos/dominio';
 import { textoDoStatus } from '../tipos/dominio';
 import { falharSeHouver, inteiro, texto } from './comuns';
 
-// Regex (seção 17).
-// Telefone com DDD, só números: 11 98765-4321 vira 11987654321.
+// DDD + número, só dígitos (a máscara é tirada antes).
 const TELEFONE = /^[1-9]{2}\d{8,9}$/;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-// Data e hora com fuso obrigatório (Z ou -03:00), para não haver dúvida de que horário é.
+// Fuso obrigatório (Z ou -03:00): sem ele, "20:00" seria ambíguo.
 const DATA_HORA_ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$/;
 const DIA = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -18,7 +17,7 @@ const UM_DIA_MS = 24 * 60 * 60 * 1000;
 export function validarNovaReserva(corpo: unknown, agora = new Date()): NovaReserva {
   const dados = (corpo ?? {}) as Record<string, unknown>;
   const nomeCliente = texto(dados.nomeCliente);
-  const telefone = texto(dados.telefone).replace(/\D/g, ''); // tira espaço, traço e parênteses
+  const telefone = texto(dados.telefone).replace(/\D/g, '');
   const email = texto(dados.email).toLowerCase();
   const pessoas = inteiro(dados.pessoas, 1, regras.maxPessoas);
   const observacao = texto(dados.observacao);
@@ -57,16 +56,14 @@ export function validarNovaReserva(corpo: unknown, agora = new Date()): NovaRese
 
 export function validarStatus(corpo: unknown): StatusReserva {
   const status = (corpo as Record<string, unknown> | undefined)?.status;
-  // Confere se o texto é uma das chaves do Record. O Object.hasOwn olha só as chaves
-  // escritas no objeto; o "in" também aceitaria nomes herdados, como "toString".
+  // hasOwn e não "in": o "in" aceitaria "toString" como status.
   if (typeof status !== 'string' || !Object.hasOwn(textoDoStatus, status)) {
     throw new AppError(`Status inválido. Use: ${Object.keys(textoDoStatus).join(', ')}`, 400);
   }
   return status as StatusReserva;
 }
 
-// ?data=2026-11-20 vira o intervalo daquele dia no horário de Brasília.
-// Sem data, usa o dia de hoje.
+// ?data=2026-11-20 -> o dia inteiro no horário de Brasília. Sem data, hoje.
 export function validarDia(valor: unknown, agora = new Date()): { inicio: Date; fim: Date; dia: string } {
   const offsetMs = -3 * 60 * 60 * 1000;
   const hoje = new Date(agora.getTime() + offsetMs).toISOString().slice(0, 10);
@@ -79,7 +76,6 @@ export function validarDia(valor: unknown, agora = new Date()): { inicio: Date; 
   return { inicio, fim: new Date(inicio.getTime() + UM_DIA_MS), dia };
 }
 
-// ?pessoas=3 chega como texto.
 export function validarPessoas(valor: unknown): number {
   const pessoas = inteiro(valor, 1, regras.maxPessoas);
   if (pessoas === undefined) throw new AppError(`Informe quantas pessoas, de 1 a ${regras.maxPessoas}`, 400);

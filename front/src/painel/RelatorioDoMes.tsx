@@ -8,7 +8,6 @@ import { useCarregar } from './useCarregar';
 
 const ORDEM: StatusReserva[] = ['concluida', 'confirmada', 'aguardando_sinal', 'cancelada', 'nao_compareceu', 'expirada'];
 
-// "2026-11" vira o primeiro e o último dia do mês.
 function limitesDoMes(mes: string) {
   const [ano, m] = mes.split('-').map(Number);
   const ultimo = new Date(Date.UTC(ano, m, 0)).getUTCDate();
@@ -17,7 +16,6 @@ function limitesDoMes(mes: string) {
 
 const porcento = (n: number | null) => (n === null ? '–' : `${n.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%`);
 
-// O relatório do dono: o mesmo GET /relatorios que você viu no Swagger, agora com cara de painel.
 export function RelatorioDoMes() {
   const [mes, setMes] = useState(hojeEmBrasilia().slice(0, 7));
   const { de, ate } = limitesDoMes(mes);

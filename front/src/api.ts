@@ -14,10 +14,8 @@ import type {
   Usuario,
 } from './tipos';
 
-// O endereço vem do arquivo .env (VITE_API_URL). Sem ele, usa a API local.
 const BASE = import.meta.env.VITE_API_URL ?? 'http://localhost:3001';
 
-// Erro com a mensagem que a própria API mandou ("Esse horário acabou de lotar"...).
 export class ErroApi extends Error {
   readonly status: number;
 
@@ -27,7 +25,7 @@ export class ErroApi extends Error {
   }
 }
 
-// O token do login (a "pulseirinha"). Quem cuida dele é o auth.tsx.
+// Quem define o token é o auth.tsx.
 let token: string | null = null;
 let aoPerderLogin: () => void = () => {};
 
@@ -36,10 +34,8 @@ export function usarToken(novo: string | null, quandoVencer?: () => void) {
   if (quandoVencer) aoPerderLogin = quandoVencer;
 }
 
-// Toda chamada passa por aqui: monta o pedido, põe o token, lê o JSON e trata o erro num lugar só.
 async function chamar<T>(caminho: string, opcoes: RequestInit = {}): Promise<{ dados: T; mensagem: string }> {
   let resposta: Response;
-  // Se a resposta demorar mais de 4 segundos, avisa a tela (veja AvisoServidor.tsx).
   let demorou = false;
   const relogio = setTimeout(() => {
     demorou = true;
@@ -63,14 +59,14 @@ async function chamar<T>(caminho: string, opcoes: RequestInit = {}): Promise<{ d
 
   const corpo = (await resposta.json().catch(() => ({}))) as RespostaApi<T>;
   if (!resposta.ok || !corpo.sucesso) {
-    // 401 com token = o login venceu. Volta pra tela de login.
+    // Token vencido: volta pro login.
     if (resposta.status === 401 && token) aoPerderLogin();
     throw new ErroApi(corpo.mensagem ?? 'Algo deu errado. Tente de novo.', resposta.status);
   }
   return { dados: corpo.dados as T, mensagem: corpo.mensagem ?? '' };
 }
 
-// Conta quantos pedidos estão demorando (o painel faz vários ao mesmo tempo).
+// Contador porque o painel faz vários pedidos de uma vez.
 let pedidosLentos = 0;
 function avisarDemora(mudanca: 1 | -1) {
   pedidosLentos += mudanca;
@@ -83,7 +79,6 @@ const enviar = (metodo: string, corpo?: unknown): RequestInit => ({
 });
 
 export const api = {
-  // ----- Site do cliente (sem login) -----
   horariosLivres: (dia: string, pessoas: number) =>
     chamar<HorarioLivre[]>(`/disponibilidade?data=${dia}&pessoas=${pessoas}`),
 
@@ -93,7 +88,7 @@ export const api = {
   entrarNaFila: (dados: DadosCliente, pessoas: number, dataHora: string) =>
     chamar<EntradaEspera>('/lista-espera', enviar('POST', montarCorpo(dados, pessoas, dataHora))),
 
-  // ----- Painel (com login) -----
+  // painel
   entrar: (email: string, senha: string) =>
     chamar<{ token: string; usuario: Usuario }>('/tokens', enviar('POST', { email, senha })),
 
@@ -115,14 +110,17 @@ export const api = {
   mesasEmLote: (numeroInicial: number, quantidade: number, lugares: number) =>
     chamar<Mesa[]>('/mesas/lote', enviar('POST', { numeroInicial, quantidade, lugares })),
 
+  apagarMesa: (id: number) => chamar<null>(`/mesas/${id}`, enviar('DELETE')),
+
   editarMesa: (id: number, dados: Partial<Omit<Mesa, 'id'>>) => chamar<Mesa>(`/mesas/${id}`, enviar('PATCH', dados)),
 
   equipe: () => chamar<PessoaDaEquipe[]>('/usuarios'),
 
+  removerPessoa: (id: number) => chamar<null>(`/usuarios/${id}`, enviar('DELETE')),
+
   cadastrarPessoa: (pessoa: NovaPessoa) => chamar<PessoaDaEquipe>('/usuarios', enviar('POST', pessoa)),
 };
 
-// Campo opcional vazio não vai: a API entende "não informado".
 function montarCorpo(dados: DadosCliente, pessoas: number, dataHora: string) {
   return {
     nomeCliente: dados.nomeCliente.trim(),

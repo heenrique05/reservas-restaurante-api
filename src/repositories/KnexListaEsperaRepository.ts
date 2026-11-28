@@ -60,7 +60,6 @@ export class KnexListaEsperaRepository implements ListaEsperaRepository {
     return linha ? paraEntrada(linha) : undefined;
   }
 
-  // Quantos estão aguardando o mesmo horário e chegaram antes (ou junto), contando a própria pessoa.
   async posicao(entrada: EntradaEspera) {
     const resultado = await this.db('lista_espera')
       .where({ inicio: entrada.dataHora, status: 'aguardando' })
@@ -85,16 +84,14 @@ export class KnexListaEsperaRepository implements ListaEsperaRepository {
     return linha ? paraEntrada(linha) : undefined;
   }
 
-  // Tudo numa transaction: travar a fila, dar as mesas e marcar quem foi atendido.
-  // Se dois cancelamentos chegarem juntos, o segundo espera, e ninguém é atendido duas vezes.
+  // FOR UPDATE na fila: dois cancelamentos ao mesmo tempo não dão duas mesas pra mesma pessoa.
   async promover(inicio: Date, termino: Date, { duracaoMs, prazoSinalMs }: { duracaoMs: number; prazoSinalMs: number }) {
     return this.db.transaction(async (trx) => {
-      // Quem quer um horário que se cruza com o que liberou, do mais antigo para o mais novo.
       const fila = await trx<LinhaEspera>('lista_espera')
         .where('status', 'aguardando')
         .andWhere('inicio', '<', termino)
         .andWhere('inicio', '>', new Date(inicio.getTime() - duracaoMs))
-        .andWhere('inicio', '>', new Date()) // horário que já passou não conta
+        .andWhere('inicio', '>', new Date())
         .orderBy('id')
         .forUpdate();
 

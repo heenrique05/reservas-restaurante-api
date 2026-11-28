@@ -1,7 +1,5 @@
 import 'dotenv/config';
 
-// Lê uma variável do .env que não pode faltar.
-// Se faltar, o erro aparece logo, em vez de estourar no meio de uma requisição.
 export function obrigatoria(nome: string): string {
   const valor = process.env[nome];
   if (!valor) {

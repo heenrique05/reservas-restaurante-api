@@ -1,5 +1,4 @@
-// Erro "esperado" da API, com o status HTTP certo.
-// Seção 20: classe, herança (extends Error), super e readonly.
+// Erro previsto, que vira resposta com o status certo. O resto é 500.
 
 export class AppError extends Error {
   constructor(
@@ -11,8 +10,6 @@ export class AppError extends Error {
   }
 }
 
-// Atalhos pros erros mais comuns.
-// Seção 20: static, pertence à classe e não a cada objeto.
 export class Erros {
   static naoEncontrado(oQue: string) {
     return new AppError(`${oQue} não encontrado(a)`, 404);

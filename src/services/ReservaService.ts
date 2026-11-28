@@ -4,8 +4,7 @@ import type { ReservaRepository } from '../repositories/ReservaRepository';
 import { textoDoStatus } from '../tipos/dominio';
 import type { NovaReserva, Reserva, ReservaComMesa, StatusReserva } from '../tipos/dominio';
 
-// Quem quiser saber quando uma mesa libera implementa isto (Observer, seção 28).
-// Devolve quantos clientes foram atendidos com a mesa que liberou.
+// Devolve quantos clientes da fila ganharam a mesa.
 export interface OuvinteMesaLiberada {
   mesaLiberada(inicio: Date, termino: Date): Promise<number>;
 }
@@ -17,8 +16,6 @@ export class ReservaService {
     private readonly agora: () => Date = () => new Date(),
   ) {}
 
-  // O cliente pede um horário; a API escolhe a menor mesa livre que caiba o grupo.
-  // A mesa fica segura por 5 minutos, o tempo de pagar o sinal.
   async reservar(dados: NovaReserva): Promise<Reserva> {
     const reserva = await this.repositorio.criarEmMesaLivre({
       ...dados,
@@ -46,13 +43,12 @@ export class ReservaService {
       );
     }
 
-    // O prazo acabou e a varredura ainda não passou: a mesa já pode estar com outra pessoa.
     const prazoVencido = reserva.expiraEm !== undefined && reserva.expiraEm <= this.agora();
     if (novo === 'confirmada' && prazoVencido) {
       throw Erros.conflito('O prazo para pagar o sinal acabou. Faça uma nova reserva');
     }
 
-    // Se alguém mudou o status entre a busca e agora, a atualização não acontece.
+    // UPDATE condicional: se outra pessoa mudou o status no meio tempo, não sobrescreve.
     const atualizada = await this.repositorio.atualizarStatus(id, reserva.status, novo);
     if (!atualizada) throw Erros.conflito('A reserva foi alterada por outra pessoa. Atualize e tente de novo');
 
@@ -60,8 +56,6 @@ export class ReservaService {
     return { reserva: atualizada, atendidosDaFila };
   }
 
-  // Roda sozinha de tempos em tempos (veja o server.ts): quem não pagou o sinal no prazo
-  // perde a reserva, e a mesa vai para o próximo da lista de espera.
   async expirarVencidas(): Promise<{ expiradas: number; atendidosDaFila: number }> {
     const expiradas = await this.repositorio.expirarVencidas();
     let atendidosDaFila = 0;
@@ -71,7 +65,7 @@ export class ReservaService {
     return { expiradas: expiradas.length, atendidosDaFila };
   }
 
-  // O status já está salvo. Se avisar a fila der erro, a mudança continua valendo.
+  // Falha ao avisar a fila não desfaz a mudança de status.
   private async avisarMesaLiberada(reserva: Reserva): Promise<number> {
     let atendidos = 0;
     for (const ouvinte of this.ouvintes) {

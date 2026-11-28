@@ -1,18 +1,18 @@
 import { useState } from 'react';
 import { api } from '../api';
+import { permissoes, useAuth } from '../auth';
 import { hojeEmBrasilia, horaDe } from '../horarios';
 import type { EntradaDaFila } from '../tipos';
-import { Numero, SeletorDeDia } from './ReservasDoDia';
+import { Numero, SeletorDeDia, Telefone } from './ReservasDoDia';
 import { NOME_ESPERA } from './status';
 import { useCarregar } from './useCarregar';
 
-// Quem está esperando mesa no dia, agrupado por horário, na ordem de chegada.
 export function FilaDoDia() {
+  const { soLeitura } = permissoes(useAuth().usuario);
   const [dia, setDia] = useState(hojeEmBrasilia());
   const [aviso, setAviso] = useState('');
   const { dados, carregando, erro, recarregar } = useCarregar(async () => (await api.filaDoDia(dia)).dados, [dia], 30);
 
-  // Agrupa por horário: { "20:00": [Carla, Ana], "21:00": [...] }
   const porHorario = new Map<string, EntradaDaFila[]>();
   for (const e of [...(dados ?? [])].sort((a, b) => a.dataHora.localeCompare(b.dataHora) || a.id - b.id)) {
     const hora = horaDe(e.dataHora);
@@ -63,15 +63,13 @@ export function FilaDoDia() {
                       <strong>{e.nomeCliente}</strong>
                       <span>
                         {e.pessoas} {e.pessoas === 1 ? 'pessoa' : 'pessoas'} ·{' '}
-                        <a href={`https://wa.me/55${e.telefone}`} target="_blank" rel="noreferrer">
-                          {e.telefone}
-                        </a>
+                        <Telefone numero={e.telefone} escondido={soLeitura} />
                       </span>
                       {e.reservaId && <small>Virou a reserva nº {e.reservaId}</small>}
                     </div>
                     <span className={`etiqueta-status ${e.status}`}>{NOME_ESPERA[e.status]}</span>
                     <div className="botoes">
-                      {e.status === 'aguardando' && (
+                      {e.status === 'aguardando' && !soLeitura && (
                         <button type="button" className="botao pequeno secundario" onClick={() => tirar(e)}>
                           Tirar da fila
                         </button>

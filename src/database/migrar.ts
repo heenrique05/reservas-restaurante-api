@@ -1,8 +1,7 @@
 import knex from 'knex';
 import { configuracao } from './conexao';
 
-// Roda as migrations: npm run db:migrate (cria o que falta)
-// e npm run db:rollback (desfaz a última leva).
+// npm run db:migrate | npm run db:rollback
 async function main() {
   const acao = process.argv[2] ?? 'latest';
   const db = knex(configuracao(false));

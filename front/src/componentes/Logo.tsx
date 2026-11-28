@@ -1,7 +1,6 @@
 import { useId } from 'react';
 
-// A marca do Império da Brasa: uma chama com três pontas, como uma coroa.
-// Desenhada do zero em SVG (dá pra aumentar sem perder qualidade).
+// Chama de três pontas, lembrando uma coroa.
 export function Chama({ tamanho = 56 }: { tamanho?: number }) {
   const id = useId();
   return (
@@ -26,7 +25,6 @@ export function Chama({ tamanho = 56 }: { tamanho?: number }) {
   );
 }
 
-// Chama + nome, no topo das páginas.
 export function Marca({ pequena = false }: { pequena?: boolean }) {
   return (
     <div className={`marca-completa ${pequena ? 'pequena' : ''}`}>

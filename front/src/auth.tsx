@@ -2,8 +2,7 @@ import { createContext, useCallback, useContext, useState, type ReactNode } from
 import { api, usarToken } from './api';
 import type { Usuario } from './tipos';
 
-// Guarda quem está logado no painel e deixa isso disponível pra qualquer tela (Context do React).
-// O token fica no localStorage: fechar a aba não desloga. Ele vence sozinho no prazo da API.
+// Sessão no localStorage: fechar a aba não desloga. O token vence no prazo da API.
 
 type Sessao = { token: string; usuario: Usuario };
 type Auth = {
@@ -37,7 +36,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setSessao(null);
   }, []);
 
-  // Se a API responder 401 (token vencido), desloga.
   usarToken(sessao?.token ?? null, sair);
 
   const entrar = useCallback(async (email: string, senha: string) => {
@@ -48,6 +46,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   return <AuthContext.Provider value={{ usuario: sessao?.usuario ?? null, entrar, sair }}>{children}</AuthContext.Provider>;
+}
+
+// Só pra montar a tela. Quem garante de verdade é a API.
+export function permissoes(usuario: Usuario | null) {
+  const papel = usuario?.papel;
+  return {
+    ehDono: papel === 'dono',
+    veTudo: papel === 'dono' || papel === 'visitante', // relatório e equipe
+    soLeitura: papel === 'visitante',
+  };
 }
 
 export function useAuth(): Auth {

@@ -5,4 +5,4 @@ import { DisponibilidadeController } from '../controllers/DisponibilidadeControl
 const disponibilidade = new DisponibilidadeController(disponibilidadeService);
 
 export const disponibilidadeRoutes = Router();
-disponibilidadeRoutes.get('/', disponibilidade.index); // sem login: é o cliente escolhendo o horário
+disponibilidadeRoutes.get('/', disponibilidade.index); // pública

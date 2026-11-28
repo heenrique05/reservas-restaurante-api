@@ -6,8 +6,6 @@ type Props = {
   onEscolher: (horario: Horario) => void;
 };
 
-// Etapa 2: a grade com os horários do dia.
-// Livre = dá pra reservar. Lotado = dá pra entrar na lista de espera.
 export function GradeHorarios({ horarios, escolhido, onEscolher }: Props) {
   if (horarios.length === 0) {
     return <p className="aviso">Não sobrou nenhum horário nesse dia. Que tal escolher outra data?</p>;

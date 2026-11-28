@@ -1,17 +1,14 @@
 import request from 'supertest';
 import app from './app';
+import { gerarToken } from './auth/token';
 import { Database } from './database/conexao';
 
-// Teste de integração (seção 26): API + banco de verdade, juntos.
-// Só roda se existir DATABASE_URL_TESTE, apontando para um banco SÓ de testes,
-// porque ele apaga a tabela de usuários a cada teste.
+// Só roda com DATABASE_URL_TESTE, um banco descartável: a tabela de usuários é zerada a cada teste.
 const urlTeste = process.env.DATABASE_URL_TESTE;
 const descrever = urlTeste ? describe : describe.skip;
 
 descrever('Rotas de usuário (integração)', () => {
   beforeAll(() => {
-    // A conexão só abre na primeira consulta, então dá tempo de trocar o endereço aqui.
-    // As tabelas já foram criadas pelo src/testes/globalSetup.ts.
     process.env.DATABASE_URL = urlTeste;
     process.env.DATABASE_URL_POOLED = urlTeste;
   });
@@ -24,8 +21,8 @@ descrever('Rotas de usuário (integração)', () => {
     await Database.fechar();
   });
 
-  const henrique = { nome: 'Henrique', email: 'henrique@teste.com', senha: 'senha123' };
-  const ana = { nome: 'Ana Garçonete', email: 'ana@teste.com', senha: 'senha456' };
+  const henrique = { nome: 'Henrique', email: 'henrique@teste.com', senha: 'Brasa@123' };
+  const ana = { nome: 'Ana Garçonete', email: 'ana@teste.com', senha: 'Brasa@456' };
 
   async function loginComo(pessoa: { email: string; senha: string }) {
     const login = await request(app).post('/tokens').send({ email: pessoa.email, senha: pessoa.senha });
@@ -64,7 +61,7 @@ descrever('Rotas de usuário (integração)', () => {
     const tentativa = await request(app)
       .post('/usuarios')
       .set('Authorization', comoAna)
-      .send({ nome: 'Outro', email: 'outro@teste.com', senha: 'senha789' });
+      .send({ nome: 'Outro', email: 'outro@teste.com', senha: 'Brasa@789' });
     expect(tentativa.status).toBe(403);
 
     const equipeVistaPelaAna = await request(app).get('/usuarios').set('Authorization', comoAna);
@@ -96,6 +93,34 @@ descrever('Rotas de usuário (integração)', () => {
     const resposta = await request(app).post('/usuarios').set('Authorization', 'Bearer token-falso').send(henrique);
 
     expect(resposta.status).toBe(401);
+  });
+
+  it('should let the owner remove staff, but not themselves', async () => {
+    await request(app).post('/usuarios').send(henrique);
+    const comoDono = await loginComo(henrique);
+    const { body } = await request(app).post('/usuarios').set('Authorization', comoDono).send(ana);
+
+    const proprio = await request(app).delete('/usuarios/1').set('Authorization', comoDono);
+    const removida = await request(app).delete(`/usuarios/${body.dados.id}`).set('Authorization', comoDono);
+
+    expect(proprio.status).toBe(400);
+    expect(removida.status).toBe(200);
+    expect((await request(app).get('/usuarios').set('Authorization', comoDono)).body.dados).toHaveLength(1);
+  });
+
+  it('should treat the demo account as read-only and still let the first real person become owner', async () => {
+    await Database.conexao()('usuarios').insert({ nome: 'Visitante', email: 'visitante@teste.com', senha_hash: 'x', papel: 'visitante' });
+    const cadastro = await request(app).post('/usuarios').send(henrique);
+    expect(cadastro.body.dados.papel).toBe('dono');
+
+    const visitante = `Bearer ${gerarToken({ id: 1, papel: 'visitante' })}`;
+    const equipe = await request(app).get('/usuarios').set('Authorization', visitante);
+    const tentativa = await request(app).post('/usuarios').set('Authorization', visitante).send(ana);
+
+    expect(equipe.status).toBe(200);
+    expect(equipe.body.dados.map((u: { email: string }) => u.email)).toContain('h•••@teste.com');
+    expect(tentativa.status).toBe(403);
+    expect(tentativa.body.mensagem).toContain('demonstração');
   });
 
   it('should block the profile without a token', async () => {

@@ -1,8 +1,6 @@
 import { useEffect, useState } from 'react';
 
-// No plano grátis do Render, a API "dorme" depois de 15 minutos sem uso
-// e leva até 1 minuto pra acordar. Esse aviso aparece quando um pedido demora,
-// pra pessoa saber que não travou.
+// No plano grátis do Render a API dorme após 15 min parada e leva até 1 min pra acordar.
 export function AvisoServidor() {
   const [demorando, setDemorando] = useState(false);
 

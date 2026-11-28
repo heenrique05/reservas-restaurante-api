@@ -1,7 +1,7 @@
 import { Database } from '../database/conexao';
 import type { ContagemDiaStatus, RelatorioRepository } from './RelatorioRepository';
 
-// O banco guarda tudo em UTC; para agrupar por dia e hora, converte para o horário de Brasília.
+// Agrupa pelo dia de Brasília, não de UTC (uma reserva às 22h seria "do dia seguinte").
 const FUSO = 'America/Sao_Paulo';
 
 export class KnexRelatorioRepository implements RelatorioRepository {
@@ -9,7 +9,6 @@ export class KnexRelatorioRepository implements RelatorioRepository {
     return Database.conexao();
   }
 
-  // GROUP BY (seção 31): uma linha por dia e status, com quantas reservas e quantas pessoas.
   async reservasPorDiaEStatus(inicio: Date, fim: Date): Promise<ContagemDiaStatus[]> {
     const linhas = await this.db('reservas')
       .select(
@@ -25,7 +24,7 @@ export class KnexRelatorioRepository implements RelatorioRepository {
     return linhas as ContagemDiaStatus[];
   }
 
-  // Os horários com mais pedidos de reserva, contando todos os status: mostra a procura.
+  // Conta todos os status: o que interessa aqui é a procura.
   async horariosMaisProcurados(inicio: Date, fim: Date, limite: number) {
     const linhas = await this.db('reservas')
       .select(this.db.raw(`to_char(inicio AT TIME ZONE ?, 'HH24:MI') as horario`, [FUSO]), this.db.raw('count(*)::int as reservas'))

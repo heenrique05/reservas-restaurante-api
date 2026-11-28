@@ -1,13 +1,12 @@
 import { useEffect, useState } from 'react';
 
-// Relógio que conta até o prazo do sinal acabar. Atualiza a cada segundo.
 export function Contagem({ ate }: { ate: string }) {
   const fim = new Date(ate).getTime();
   const [agora, setAgora] = useState(() => Date.now());
 
   useEffect(() => {
     const relogio = setInterval(() => setAgora(Date.now()), 1000);
-    return () => clearInterval(relogio); // desliga o relógio quando a tela some
+    return () => clearInterval(relogio);
   }, []);
 
   const restante = Math.max(0, Math.floor((fim - agora) / 1000));

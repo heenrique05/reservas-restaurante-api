@@ -9,7 +9,6 @@ type Props = {
   onBuscar: () => void;
 };
 
-// Etapa 1: o cliente diz quando quer vir e quantas pessoas são.
 export function EscolhaDia({ dia, pessoas, carregando, onMudarDia, onMudarPessoas, onBuscar }: Props) {
   const hoje = hojeEmBrasilia();
 
@@ -17,7 +16,7 @@ export function EscolhaDia({ dia, pessoas, carregando, onMudarDia, onMudarPessoa
     <form
       className="cartao escolha"
       onSubmit={(e) => {
-        e.preventDefault(); // sem isso o navegador recarrega a página
+        e.preventDefault();
         onBuscar();
       }}
     >

@@ -4,23 +4,23 @@ import { gerarToken } from './auth/token';
 import { reservaService } from './container';
 import { Database } from './database/conexao';
 
-// Teste de integração: mesas, reservas, lista de espera e horários com o banco de verdade.
-// Só roda com DATABASE_URL_TESTE (um banco SÓ de testes: ele é apagado a cada teste).
+// Só roda com DATABASE_URL_TESTE, um banco descartável: ele é zerado a cada teste.
 const urlTeste = process.env.DATABASE_URL_TESTE;
 const descrever = urlTeste ? describe : describe.skip;
 
-// O login não consulta o banco, só confere o token. Então dá para criar o token direto.
+// Token gerado direto: o loginRequired não consulta o banco.
 const dono = `Bearer ${gerarToken({ id: 1, papel: 'dono' })}`;
 const funcionario = `Bearer ${gerarToken({ id: 2, papel: 'funcionario' })}`;
+const visitante = `Bearer ${gerarToken({ id: 3, papel: 'visitante' })}`;
 
-// Sempre uma semana à frente, para o teste não "vencer" com o passar dos dias.
+// Uma semana à frente, pro teste não vencer com o calendário.
 const dia = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000 - 3 * 60 * 60 * 1000).toISOString().slice(0, 10);
 const as = (hora: string) => `${dia}T${hora}:00-03:00`;
 
 let telefone = 11900000000;
 const pedido = (pessoas: number, hora = '20:00', nomeCliente = 'Maria') => ({
   nomeCliente,
-  telefone: String(telefone++), // cada pedido com um telefone diferente
+  telefone: String(telefone++),
   pessoas,
   dataHora: as(hora),
 });
@@ -48,7 +48,6 @@ descrever('Mesas, reservas e lista de espera (integração)', () => {
   const reservar = (corpo: object) => request(app).post('/reservas').send(corpo);
   const mudarStatus = (id: number, status: string) =>
     request(app).patch(`/reservas/${id}/status`).set('Authorization', funcionario).send({ status });
-  // Simula o tempo passando: o prazo do sinal desta reserva já venceu.
   const vencerPrazo = (id: number) =>
     Database.conexao()('reservas').where({ id }).update({ expira_em: Database.conexao().raw("now() - interval '1 minute'") });
 
@@ -70,11 +69,41 @@ descrever('Mesas, reservas e lista de espera (integração)', () => {
     // 15 a 24: os números 15 a 20 já existem, então nenhuma mesa nova pode entrar.
     const repetido = await lote({ numeroInicial: 15, quantidade: 10, lugares: 4 });
     expect(repetido.status).toBe(409);
+    expect(repetido.body.mensagem).toBe('As mesas 15, 16, 17, 18, 19, 20 já existem. Comece pela mesa 21.');
     const { total } = (await Database.conexao()('mesas').count({ total: '*' }).first()) as { total: string };
     expect(Number(total)).toBe(20);
 
     const comoFuncionario = await request(app).post('/mesas/lote').set('Authorization', funcionario).send({ numeroInicial: 50, quantidade: 2, lugares: 2 });
     expect(comoFuncionario.status).toBe(403);
+  });
+
+  it('should delete a table only while it has no reservations', async () => {
+    const livre = await criarMesa(1, 2);
+    const usada = await criarMesa(2, 2);
+    await reservar(pedido(2));
+    await reservar(pedido(2));
+
+    const apagarUsada = await request(app).delete(`/mesas/${usada.id}`).set('Authorization', dono);
+    expect(apagarUsada.status).toBe(409);
+
+    await Database.conexao()('reservas').where({ mesa_id: livre.id }).delete();
+    const apagarLivre = await request(app).delete(`/mesas/${livre.id}`).set('Authorization', dono);
+    expect(apagarLivre.status).toBe(200);
+  });
+
+  it('should show the demo account everything but the customers contacts, and block changes', async () => {
+    await criarMesa(1, 4);
+    const { body } = await reservar({ ...pedido(2), telefone: '11987654321' });
+
+    const lista = await request(app).get(`/reservas?data=${dia}`).set('Authorization', visitante);
+    const relatorio = await request(app).get('/relatorios').set('Authorization', visitante);
+    const mudar = await request(app).patch(`/reservas/${body.dados.id}/status`).set('Authorization', visitante).send({ status: 'confirmada' });
+    const novaMesa = await request(app).post('/mesas').set('Authorization', visitante).send({ numero: 2, lugares: 2 });
+
+    expect(lista.body.dados[0].telefone).toBe('(11) •••••-4321');
+    expect(relatorio.status).toBe(200);
+    expect(mudar.status).toBe(403);
+    expect(novaMesa.status).toBe(403);
   });
 
   it('should pick the smallest free table that fits the group', async () => {

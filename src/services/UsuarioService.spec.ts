@@ -4,8 +4,6 @@ import type { UsuarioRepository } from '../repositories/UsuarioRepository';
 import type { NovoUsuario, Usuario } from '../tipos/dominio';
 import { UsuarioService } from './UsuarioService';
 
-// Mock (seção 26): um repositório de mentira, guardando tudo num array.
-// O service nem percebe, porque só conhece a interface (DIP).
 class UsuarioRepositoryMock implements UsuarioRepository {
   usuarios: Usuario[] = [];
 
@@ -31,10 +29,16 @@ class UsuarioRepositoryMock implements UsuarioRepository {
   async listar() {
     return this.usuarios;
   }
+
+  async remover(id: number) {
+    const antes = this.usuarios.length;
+    this.usuarios = this.usuarios.filter((u) => u.id !== id);
+    return this.usuarios.length < antes;
+  }
 }
 
-const dono = { nome: 'Henrique', email: 'henrique@teste.com', senha: 'senha123' };
-const ana = { nome: 'Ana Garçonete', email: 'ana@teste.com', senha: 'senha456' };
+const dono = { nome: 'Henrique', email: 'henrique@teste.com', senha: 'Brasa@123' };
+const ana = { nome: 'Ana Garçonete', email: 'ana@teste.com', senha: 'Brasa@456' };
 const comoDono = { papel: 'dono' as const };
 
 function criarSut() {
@@ -92,7 +96,7 @@ describe('UsuarioService', () => {
       await sut.cadastrar(dono);
 
       const salvo = repositorio.usuarios[0];
-      expect(salvo.senhaHash).not.toBe('senha123');
+      expect(salvo.senhaHash).not.toBe('Brasa@123');
       expect(salvo.senhaHash).toMatch(/^\$2[aby]\$/); // formato do bcrypt
     });
 
@@ -122,7 +126,7 @@ describe('UsuarioService', () => {
       const { sut } = criarSut();
       await sut.cadastrar(dono);
 
-      await expect(sut.autenticar({ email: dono.email, senha: 'errada123' })).rejects.toThrow(
+      await expect(sut.autenticar({ email: dono.email, senha: 'Errada@123' })).rejects.toThrow(
         'E-mail ou senha inválidos',
       );
       await expect(sut.autenticar({ email: 'ninguem@teste.com', senha: dono.senha })).rejects.toThrow(
@@ -136,6 +140,20 @@ describe('UsuarioService', () => {
       const { sut } = criarSut();
 
       await expect(sut.buscarPerfil(99)).rejects.toMatchObject({ status: 404 });
+    });
+  });
+
+  describe('removerDaEquipe', () => {
+    it('should remove a staff member, but never the person who is logged in', async () => {
+      const { sut, repositorio } = criarSut();
+      const henrique = await sut.cadastrar(dono);
+      const novaAna = await sut.cadastrar(ana, comoDono);
+
+      await expect(sut.removerDaEquipe(henrique.id, henrique.id)).rejects.toMatchObject({ status: 400 });
+      await sut.removerDaEquipe(novaAna.id, henrique.id);
+
+      expect(repositorio.usuarios.map((u) => u.email)).toEqual([dono.email]);
+      await expect(sut.removerDaEquipe(novaAna.id, henrique.id)).rejects.toMatchObject({ status: 404 });
     });
   });
 

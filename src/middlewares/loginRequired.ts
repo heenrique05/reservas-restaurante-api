@@ -1,9 +1,9 @@
 import type { RequestHandler } from 'express';
 import { verificarToken } from '../auth/token';
-import { Erros } from '../erros/AppError';
+import { AppError, Erros } from '../erros/AppError';
 
-// Confere a "pulseira" (o JWT) antes de deixar passar para a rota.
-// O cabeçalho vem assim: Authorization: Bearer eyJhbGciOi...
+const SO_LEITURA = new Set(['GET', 'HEAD']);
+
 export const loginRequired: RequestHandler = (req, _res, next) => {
   const [tipo, token] = (req.headers.authorization ?? '').split(' ');
 
@@ -17,11 +17,14 @@ export const loginRequired: RequestHandler = (req, _res, next) => {
     throw Erros.naoAutorizado();
   }
 
+  if (req.usuarioPapel === 'visitante' && !SO_LEITURA.has(req.method)) {
+    throw new AppError('Conta de demonstração: dá pra ver tudo, mas não dá pra alterar nada', 403);
+  }
+
   next();
 };
 
-// Para rotas que funcionam com ou sem login (como o cadastro de usuário):
-// sem token, segue sem usuário; com token, ele tem que ser válido.
+// Sem token, segue anônimo. Com token, ele precisa ser válido.
 export const loginOpcional: RequestHandler = (req, res, next) => {
   if (!req.headers.authorization) return next();
   return loginRequired(req, res, next);

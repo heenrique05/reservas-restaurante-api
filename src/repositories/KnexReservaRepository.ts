@@ -36,17 +36,14 @@ function paraReserva(l: LinhaReserva): Reserva {
   };
 }
 
-// Uma reserva segura a mesa quando está confirmada,
-// ou aguardando o sinal DENTRO do prazo. Venceu o prazo, a mesa já está livre,
-// mesmo antes de a varredura marcar a reserva como "expirada".
+// Sinal vencido já não segura a mesa, mesmo antes da varredura marcar "expirada".
 function ocupaAMesa(qb: Knex.QueryBuilder) {
   qb.where('r.status', 'confirmada').orWhere((q) =>
     q.where('r.status', 'aguardando_sinal').andWhere((p) => p.whereNull('r.expira_em').orWhereRaw('r.expira_em > now()')),
   );
 }
 
-// "A mesa m não tem reserva que se cruze com esse horário", contando a folga para arrumar a mesa.
-// Dois horários se cruzam quando um começa antes do outro terminar.
+// Nenhuma reserva da mesa m se cruza com o período (já com a folga pra arrumar a mesa).
 function semConflito(inicio: Date, termino: Date) {
   return function (this: Knex.QueryBuilder) {
     this.select(1)
@@ -58,12 +55,10 @@ function semConflito(inicio: Date, termino: Date) {
   };
 }
 
-// Escolhe a menor mesa livre e cria a reserva, DENTRO de uma transaction que já existe.
-// Fica separado para a lista de espera usar a mesma regra, sem copiar código (DRY).
+// Recebe a transaction de fora pra lista de espera reaproveitar a mesma regra.
 export async function reservarNaTransacao(trx: Knex.Transaction, dados: DadosParaReservar): Promise<Reserva | undefined> {
-  // 1. Trava as mesas que servem para o grupo (FOR UPDATE).
-  //    Se duas pessoas reservarem no mesmo segundo, a segunda espera a primeira terminar,
-  //    e aí já enxerga a reserva dela. Sem isso, as duas poderiam pegar a mesma mesa.
+  // FOR UPDATE: duas reservas no mesmo segundo entram em fila, e a segunda já vê a primeira.
+  // Sem a trava, as duas poderiam pegar a mesma mesa (testei: aconteceu 4 vezes em 15).
   const candidatas = await trx('mesas')
     .select('id')
     .where('ativa', true)
@@ -72,7 +67,6 @@ export async function reservarNaTransacao(trx: Knex.Transaction, dados: DadosPar
     .forUpdate();
   if (candidatas.length === 0) return undefined;
 
-  // 2. Entre elas, a menor mesa sem reserva que se cruze com o horário pedido.
   const livre = await trx('mesas as m')
     .select('m.id')
     .whereIn(
@@ -84,7 +78,6 @@ export async function reservarNaTransacao(trx: Knex.Transaction, dados: DadosPar
     .first();
   if (!livre) return undefined;
 
-  // 3. Cria a reserva nessa mesa.
   const [linha] = await trx<LinhaReserva>('reservas')
     .insert({
       mesa_id: livre.id,
@@ -106,7 +99,6 @@ export class KnexReservaRepository implements ReservaRepository {
     return Database.conexao();
   }
 
-  // Transaction (seção 32): ou tudo acontece, ou nada.
   async criarEmMesaLivre(dados: DadosParaReservar) {
     return this.db.transaction((trx) => reservarNaTransacao(trx, dados));
   }
@@ -139,7 +131,6 @@ export class KnexReservaRepository implements ReservaRepository {
     };
   }
 
-  // JOIN (seção 31): junta cada reserva com a mesa dela para trazer o número.
   async listarPorPeriodo(inicio: Date, fim: Date): Promise<ReservaComMesa[]> {
     const linhas = await this.db('reservas as r')
       .join('mesas as m', 'm.id', 'r.mesa_id')
@@ -164,7 +155,7 @@ export class KnexReservaRepository implements ReservaRepository {
     return linha ? paraReserva(linha) : undefined;
   }
 
-  // Um UPDATE só: cada reserva vencida é marcada uma única vez, mesmo com duas varreduras juntas.
+  // Um UPDATE só, pra duas varreduras juntas não expirarem a mesma reserva duas vezes.
   async expirarVencidas() {
     const linhas = await this.db<LinhaReserva>('reservas')
       .where('status', 'aguardando_sinal')

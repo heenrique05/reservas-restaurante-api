@@ -5,8 +5,7 @@ import type { ReservaRepository } from '../repositories/ReservaRepository';
 import type { EntradaEspera, NovaReserva } from '../tipos/dominio';
 import type { OuvinteMesaLiberada } from './ReservaService';
 
-// Também é "ouvinte": o ReservaService avisa quando uma mesa libera,
-// e a lista de espera tenta dar essa mesa para quem chegou primeiro (Observer, seção 28).
+// Ouve o ReservaService: quando uma mesa libera, ela vai pra quem chegou primeiro na fila.
 export class ListaEsperaService implements OuvinteMesaLiberada {
   constructor(
     private readonly lista: ListaEsperaRepository,
@@ -16,7 +15,6 @@ export class ListaEsperaService implements OuvinteMesaLiberada {
   async entrar(dados: NovaReserva): Promise<{ entrada: EntradaEspera; posicao: number }> {
     const termino = new Date(dados.dataHora.getTime() + DURACAO_MS);
 
-    // Fila é para horário lotado. Tendo mesa, é só reservar.
     if (await this.reservas.haMesaLivre(dados.pessoas, dados.dataHora, termino)) {
       throw Erros.conflito('Ainda há mesa livre nesse horário: faça a reserva direto');
     }
@@ -41,9 +39,7 @@ export class ListaEsperaService implements OuvinteMesaLiberada {
     return cancelada;
   }
 
-  // A mesa liberou de "inicio" a "termino". Somando a folga dos dois lados, entra na conta
-  // todo mundo da fila cujo horário encostava nesse período.
-  // Quem ganha a mesa pela fila tem 15 minutos para pagar o sinal.
+  // Com a folga dos dois lados, entra todo mundo da fila cujo horário encostava no que liberou.
   mesaLiberada(inicio: Date, termino: Date): Promise<number> {
     return this.lista.promover(new Date(inicio.getTime() - FOLGA_MS), new Date(termino.getTime() + FOLGA_MS), {
       duracaoMs: DURACAO_MS,

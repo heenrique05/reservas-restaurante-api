@@ -9,8 +9,7 @@ import { Marca } from '../componentes/Logo';
 import { dataHoraIso, diaPorExtenso, hojeEmBrasilia, jaPassou, todosOsHorarios } from '../horarios';
 import type { DadosCliente, Horario, Resultado } from '../tipos';
 
-// A página do cliente. Guarda o "estado" de cada etapa e decide o que aparece na tela:
-// 1. escolher dia e pessoas  2. escolher o horário  3. preencher os dados  4. confirmação
+// Dia e pessoas -> horário -> dados -> confirmação.
 export function Reservar() {
   const [dia, setDia] = useState(hojeEmBrasilia());
   const [pessoas, setPessoas] = useState(2);
@@ -22,7 +21,7 @@ export function Reservar() {
   const [erro, setErro] = useState('');
   const formularioRef = useRef<HTMLDivElement>(null);
 
-  // Pergunta à API quais horários têm mesa. Os que não vieram na resposta estão lotados.
+  // A API só devolve os horários livres; o resto da grade é lotado.
   async function buscarHorarios(diaBusca = dia, pessoasBusca = pessoas) {
     setCarregando(true);
     setErro('');
@@ -46,7 +45,6 @@ export function Reservar() {
   function escolher(horario: Horario) {
     setEscolhido(horario);
     setErro('');
-    // Rola a tela até o formulário, que aparece logo abaixo da grade.
     setTimeout(() => formularioRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
   }
 
@@ -66,7 +64,7 @@ export function Reservar() {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (e) {
       const mensagem = e instanceof Error ? e.message : 'Algo deu errado';
-      // 409 = alguém pegou a última mesa enquanto a pessoa preenchia. Atualiza a grade.
+      // 409: alguém pegou a última mesa enquanto a pessoa preenchia.
       if (e instanceof ErroApi && e.status === 409) await buscarHorarios();
       setErro(mensagem);
     } finally {

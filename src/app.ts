@@ -18,13 +18,11 @@ const origensPermitidas = (process.env.CORS_ORIGINS ?? '').split(',').filter(Boo
 
 const app = express();
 
-// No Render a API fica atrás de um proxy. Isso faz o Express enxergar o IP real
-// de quem chama (o limite de tentativas conta por IP).
+// Atrás do proxy do Render: sem isso, todo mundo teria o mesmo IP pro limite de tentativas.
 app.set('trust proxy', 1);
 
 app.use(helmet());
-// Quem pode chamar a API pelo navegador: os endereços do CORS_ORIGINS (o front)
-// e a própria API (a página do Swagger em /docs, com o "Try it out").
+// Libera o front (CORS_ORIGINS) e a própria API, pro "Try it out" do Swagger funcionar.
 function mesmoEndereco(origem: string, host: string | undefined): boolean {
   try {
     return new URL(origem).host === host;
@@ -53,13 +51,11 @@ app.use('/lista-espera', listaEsperaRoutes);
 app.use('/disponibilidade', disponibilidadeRoutes);
 app.use('/relatorios', relatorioRoutes);
 
-// Documentação: a página do Swagger em /docs e o arquivo OpenAPI em /docs.json.
 app.get('/docs.json', (_req, res) => {
   res.json(openapi);
 });
 app.use('/docs', swaggerUi.serve, swaggerUi.setup(openapi, { customSiteTitle: 'API de Reservas' }));
 
-// Esses dois ficam sempre por último.
 app.use(rotaNaoEncontrada);
 app.use(tratarErros);
 

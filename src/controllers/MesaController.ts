@@ -24,6 +24,12 @@ export class MesaController {
     res.status(201).json(ok(mesas, `${mesas.length} mesa(s) cadastrada(s)`));
   };
 
+  // DELETE /mesas/:id
+  destroy = async (req: Request, res: Response) => {
+    await this.service.remover(validarId(req.params.id));
+    res.json(ok(null, 'Mesa apagada'));
+  };
+
   // PATCH /mesas/:id
   update = async (req: Request, res: Response) => {
     const mesa = await this.service.atualizar(validarId(req.params.id), validarEdicaoMesa(req.body));

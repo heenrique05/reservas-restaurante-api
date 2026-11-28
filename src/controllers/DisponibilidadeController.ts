@@ -6,7 +6,7 @@ import { validarDia, validarPessoas } from '../validacao/reservas';
 export class DisponibilidadeController {
   constructor(private readonly service: DisponibilidadeService) {}
 
-  // GET /disponibilidade?data=2026-11-20&pessoas=3 (público: o cliente vê antes de reservar)
+  // GET /disponibilidade?data=2026-11-20&pessoas=3
   index = async (req: Request, res: Response) => {
     const { dia } = validarDia(req.query.data);
     const pessoas = validarPessoas(req.query.pessoas);

@@ -1,8 +1,8 @@
 import { PRIMEIRO_HORARIO, ULTIMO_HORARIO } from '../config/horarios';
+import { CONTA_DEMO } from '../config/demo';
 import { regras } from '../config/regras';
 
-// Documentação da API no formato OpenAPI 3, mostrada pelo Swagger em /docs.
-// Escrita à mão, junto do código, para sempre contar como a API funciona de verdade.
+// OpenAPI escrito à mão, servido em /docs. Os números saem de config/regras.ts.
 
 // 150 -> "2h30", 15 -> "15 minutos"
 function duracao(minutos: number): string {
@@ -13,7 +13,6 @@ function duracao(minutos: number): string {
 
 const ref = (nome: string) => ({ $ref: `#/components/schemas/${nome}` });
 
-// Toda resposta de sucesso segue o mesmo formato: { sucesso, dados, mensagem }.
 function sucesso(descricao: string, dados?: object) {
   return {
     description: descricao,
@@ -66,7 +65,9 @@ export const openapi = {
       '',
       '**Limite de tentativas:** login e cadastro aceitam 10 pedidos a cada 15 minutos por IP; reserva e lista de espera, 20. Passou disso, a resposta é 429.',
       '',
-      '**Para testar as rotas com cadeado:** faça login em `POST /tokens`, copie o `token` da resposta, clique em **Authorize** e cole.',
+      `**Conta de demonstração:** \`${CONTA_DEMO.email}\` / \`${CONTA_DEMO.senha}\`. Ela vê tudo (com os contatos dos clientes escondidos), mas qualquer alteração responde 403.`,
+      '',
+      '**Para testar as rotas com cadeado:** faça login em `POST /tokens` (o exemplo já vem com a conta de demonstração), copie o `token` da resposta, clique em **Authorize** e cole.',
     ].join('\n'),
   },
   servers: [{ url: '/' }],
@@ -87,9 +88,9 @@ export const openapi = {
         tags: ['Usuários e login'],
         summary: 'Cadastra um usuário',
         description:
-          'Sem login: só funciona no primeiro cadastro do sistema, que vira o **dono**. Depois disso, só um dono logado cadastra, e a pessoa entra como **funcionario** (ou dono, se pedir).',
+          'Sem login: só funciona no primeiro cadastro do sistema, que vira o **dono**. Depois disso, só um dono logado cadastra, e a pessoa entra como **funcionario** (ou dono, se pedir). A senha precisa de 8 caracteres ou mais, com letra maiúscula, minúscula, número e caractere especial.',
         security: [{}, { bearerAuth: [] }],
-        requestBody: corpo(ref('NovoUsuario'), { nome: 'Bruna Silva', email: 'bruna@teste.com', senha: 'senha456' }),
+        requestBody: corpo(ref('NovoUsuario'), { nome: 'Bruna Silva', email: 'bruna@teste.com', senha: 'Brasa@456' }),
         responses: {
           201: sucesso('Usuário cadastrado', ref('Usuario')),
           400: erro('Dados inválidos'),
@@ -105,6 +106,21 @@ export const openapi = {
         responses: { 200: sucesso('A equipe, sem as senhas', { type: 'array', items: ref('Usuario') }), 401: erro401, 403: erro403 },
       },
     },
+    '/usuarios/{id}': {
+      delete: {
+        tags: ['Usuários e login'],
+        summary: 'Remove alguém da equipe (só o dono)',
+        security: comLogin,
+        parameters: [parametroId],
+        responses: {
+          200: sucesso('Usuário removido'),
+          400: erro('Não dá para remover a própria conta'),
+          401: erro401,
+          403: erro403,
+          404: erro('Usuário não encontrado'),
+        },
+      },
+    },
     '/usuarios/eu': {
       get: {
         tags: ['Usuários e login'],
@@ -117,7 +133,7 @@ export const openapi = {
       post: {
         tags: ['Usuários e login'],
         summary: 'Login: troca e-mail e senha por um token',
-        requestBody: corpo(ref('Login'), { email: 'henrique@teste.com', senha: 'senha123' }),
+        requestBody: corpo(ref('Login'), { email: CONTA_DEMO.email, senha: CONTA_DEMO.senha }),
         responses: {
           200: sucesso('Login feito', {
             type: 'object',
@@ -166,6 +182,19 @@ export const openapi = {
       },
     },
     '/mesas/{id}': {
+      delete: {
+        tags: ['Mesas'],
+        summary: 'Apaga uma mesa sem reservas (com histórico, desative)',
+        security: comLogin,
+        parameters: [parametroId],
+        responses: {
+          200: sucesso('Mesa apagada'),
+          401: erro401,
+          403: erro403,
+          404: erro('Mesa não encontrada'),
+          409: erro('A mesa tem reservas no histórico'),
+        },
+      },
       patch: {
         tags: ['Mesas'],
         summary: 'Altera ou desativa uma mesa',
@@ -306,7 +335,7 @@ export const openapi = {
         type: 'object',
         properties: { sucesso: { type: 'boolean', example: false }, mensagem: { type: 'string' } },
       },
-      Papel: { type: 'string', enum: ['dono', 'funcionario'] },
+      Papel: { type: 'string', enum: ['dono', 'funcionario', 'visitante'] },
       StatusReserva: {
         type: 'string',
         enum: ['aguardando_sinal', 'confirmada', 'cancelada', 'concluida', 'nao_compareceu', 'expirada'],

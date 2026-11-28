@@ -5,6 +5,7 @@ import type { MesaRepository } from './MesaRepository';
 
 const COLUNAS: (keyof Mesa)[] = ['id', 'numero', 'lugares', 'ativa'];
 const VIOLACAO_UNICA = '23505';
+const EM_USO_POR_OUTRA_TABELA = '23503';
 
 function traduzirErro(erro: unknown, numero?: number): never {
   if ((erro as { code?: string }).code === VIOLACAO_UNICA) {
@@ -35,17 +36,19 @@ export class KnexMesaRepository implements MesaRepository {
     }
   }
 
-  // Um INSERT só com todas as mesas: ou entram todas, ou nenhuma
-  // (se um dos números já existir, o banco recusa o comando inteiro).
+  // Um INSERT só: se um número já existir, nenhuma mesa entra.
   async criarVarias(lista: NovaMesa[]) {
     try {
       return await this.tabela.insert(lista).returning(COLUNAS);
     } catch (erro) {
-      if ((erro as { code?: string }).code === VIOLACAO_UNICA) {
-        const ultimo = lista[lista.length - 1].numero;
-        throw Erros.conflito(`Algum número entre ${lista[0].numero} e ${ultimo} já está em uso. Escolha outro número inicial.`);
-      }
-      throw erro;
+      if ((erro as { code?: string }).code !== VIOLACAO_UNICA) throw erro;
+
+      const numeros = lista.map((m) => m.numero);
+      const repetidos = await this.tabela.whereIn('numero', numeros).orderBy('numero').pluck('numero');
+      const { maior } = (await this.tabela.max({ maior: 'numero' }).first()) as { maior: number };
+      throw Erros.conflito(
+        `${repetidos.length === 1 ? 'A mesa' : 'As mesas'} ${repetidos.join(', ')} já ${repetidos.length === 1 ? 'existe' : 'existem'}. Comece pela mesa ${maior + 1}.`,
+      );
     }
   }
 
@@ -55,6 +58,17 @@ export class KnexMesaRepository implements MesaRepository {
       return mesa;
     } catch (erro) {
       return traduzirErro(erro, dados.numero);
+    }
+  }
+
+  async remover(id: number) {
+    try {
+      return (await this.tabela.where({ id }).delete()) > 0;
+    } catch (erro) {
+      if ((erro as { code?: string }).code === EM_USO_POR_OUTRA_TABELA) {
+        throw Erros.conflito('Essa mesa já tem reservas no histórico. Desative em vez de apagar.');
+      }
+      throw erro;
     }
   }
 }

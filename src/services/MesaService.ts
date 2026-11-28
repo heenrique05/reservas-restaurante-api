@@ -17,7 +17,11 @@ export class MesaService {
     return this.repositorio.criarVarias(lista);
   }
 
-  // Mesa não é apagada: é desativada ({ ativa: false }), para não perder o histórico de reservas.
+  // Mesa com reserva no histórico não sai do banco (o repositório responde 409): é desativada.
+  async remover(id: number): Promise<void> {
+    if (!(await this.repositorio.remover(id))) throw Erros.naoEncontrado('Mesa');
+  }
+
   async atualizar(id: number, dados: EditarMesa): Promise<Mesa> {
     const mesa = await this.repositorio.atualizar(id, dados);
     if (!mesa) throw Erros.naoEncontrado('Mesa');

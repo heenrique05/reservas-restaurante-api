@@ -3,7 +3,7 @@ import type { ReservaRepository } from '../repositories/ReservaRepository';
 import type { EntradaEspera, NovaReserva } from '../tipos/dominio';
 import { ListaEsperaService } from './ListaEsperaService';
 
-// Mocks (seção 26): só o que o service usa. A fila de verdade é testada na integração.
+// A fila de verdade (com as travas do banco) fica no teste de integração.
 class ListaMock implements ListaEsperaRepository {
   entradas: EntradaEspera[] = [];
   promover = jest.fn().mockResolvedValue(0);

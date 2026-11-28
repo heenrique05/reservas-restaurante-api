@@ -7,13 +7,12 @@ function regraDoStatus(lista: string[]) {
   return `CHECK (status IN (${lista.map((s) => `'${s}'`).join(', ')}))`;
 }
 
-// Prazo para pagar o sinal e o novo status "expirada".
 export async function up(knex: Knex): Promise<void> {
   await knex.schema.alterTable('reservas', (t) => {
     t.timestamp('expira_em', { useTz: true });
   });
 
-  // O enu do Knex virou uma regra CHECK no Postgres. Para aceitar "expirada", a regra é trocada.
+  // O enu do Knex vira um CHECK no Postgres; pra aceitar "expirada" é preciso recriar.
   await knex.raw('ALTER TABLE reservas DROP CONSTRAINT IF EXISTS reservas_status_check');
   await knex.raw(`ALTER TABLE reservas ADD CONSTRAINT reservas_status_check ${regraDoStatus(NOVOS)}`);
 
@@ -22,7 +21,7 @@ export async function up(knex: Knex): Promise<void> {
     .where('status', 'aguardando_sinal')
     .update({ expira_em: knex.raw("now() + interval '5 minutes'") });
 
-  // A varredura procura "aguardando sinal com prazo vencido" o tempo todo: o índice deixa isso rápido.
+  // A varredura de 30 em 30 segundos procura exatamente isso.
   await knex.schema.alterTable('reservas', (t) => {
     t.index(['status', 'expira_em'], 'reservas_status_expira_em');
   });

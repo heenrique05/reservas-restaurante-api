@@ -379,3 +379,28 @@ th { color: var(--tinta-suave); font-weight: 600; font-size: 0.8rem; }
 @keyframes pulsar { from { opacity: 0.3; } to { opacity: 1; } }
 
 .dica-grupo { grid-column: 1 / -1; margin: -4px 0 0; font-size: 0.82rem; color: var(--tinta-suave); }
+
+/* ---------- Apagar, senha e demonstração ---------- */
+.link.perigo { color: var(--erro); }
+.link:disabled { opacity: 0.5; cursor: wait; }
+.linha-equipe .botoes { align-items: center; gap: 14px; }
+.linha-equipe em { font-style: normal; font-weight: 400; color: var(--tinta-suave); font-size: 0.85rem; }
+
+.regras-senha { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.regras-senha li {
+  padding: 4px 10px; border-radius: 99px; font-size: 0.78rem;
+  background: var(--papel-escuro); color: var(--tinta-suave);
+}
+.regras-senha li::before { content: '○ '; }
+.regras-senha li.ok { background: rgba(156, 192, 120, 0.16); color: #c3dea6; }
+.regras-senha li.ok::before { content: '✓ '; }
+
+.faixa-demo {
+  margin: 0; padding: 10px 20px; text-align: center; font-size: 0.88rem;
+  background: rgba(232, 98, 42, 0.14); color: #ffbf96; border-bottom: 1px solid var(--linha);
+}
+
+.demo { display: flex; flex-direction: column; gap: 10px; text-align: center; align-items: center; }
+.demo p { margin: 0; color: var(--tinta-suave); line-height: 1.5; }
+.demo strong { color: var(--tinta); }
+.demo .credenciais { font-family: ui-monospace, Consolas, monospace; font-size: 0.85rem; color: var(--brasa); }

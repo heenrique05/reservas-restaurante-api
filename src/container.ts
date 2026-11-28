@@ -10,14 +10,12 @@ import { RelatorioService } from './services/RelatorioService';
 import { ReservaService } from './services/ReservaService';
 import { UsuarioService } from './services/UsuarioService';
 
-// Onde as peças são montadas e encaixadas, num lugar só.
-// Cada service recebe os repositórios de que precisa (inversão de dependência, seção 25).
+// Monta os services com os repositórios concretos. É o único lugar que conhece o Knex.
 const reservaRepository = new KnexReservaRepository();
 
 export const usuarioService = new UsuarioService(new KnexUsuarioRepository());
 export const mesaService = new MesaService(new KnexMesaRepository());
 export const listaEsperaService = new ListaEsperaService(new KnexListaEsperaRepository(), reservaRepository);
-// A lista de espera "ouve" os cancelamentos de reserva.
 export const reservaService = new ReservaService(reservaRepository, [listaEsperaService]);
 export const disponibilidadeService = new DisponibilidadeService(reservaRepository);
 export const relatorioService = new RelatorioService(new KnexRelatorioRepository());

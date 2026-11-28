@@ -17,7 +17,6 @@ export function validarNovaMesa(corpo: unknown): NovaMesa {
   return { numero: numero!, lugares: lugares!, ativa: dados.ativa === undefined ? true : (dados.ativa as boolean) };
 }
 
-// Na edição, cada campo é opcional, mas pelo menos um tem que vir.
 export function validarEdicaoMesa(corpo: unknown): EditarMesa {
   const dados = (corpo ?? {}) as Record<string, unknown>;
   const edicao: EditarMesa = {};
@@ -43,8 +42,7 @@ export function validarEdicaoMesa(corpo: unknown): EditarMesa {
   return edicao;
 }
 
-// Várias mesas de uma vez, com números seguidos: { numeroInicial: 1, quantidade: 20, lugares: 2 }
-// cria as mesas 1 a 20, todas de 2 lugares.
+// { numeroInicial: 1, quantidade: 20, lugares: 2 } -> mesas 1 a 20, de 2 lugares.
 export const MAX_MESAS_POR_LOTE = 50;
 
 export function validarLoteMesas(corpo: unknown): NovaMesa[] {

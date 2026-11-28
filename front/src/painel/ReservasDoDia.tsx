@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import { api } from '../api';
+import { permissoes, useAuth } from '../auth';
 import { diaPorExtenso, hojeEmBrasilia, horaDe, somarDias } from '../horarios';
 import type { ReservaDoPainel, StatusReserva } from '../tipos';
 import { ACOES, NOME_STATUS } from './status';
 import { useCarregar } from './useCarregar';
 
-// As reservas de um dia, em ordem de horário, com os botões de cada situação.
-// Recarrega sozinha a cada 30 segundos (pra ver reservas novas e as que expiraram).
+// Recarrega a cada 30 s pra mostrar reservas novas e as que expiraram.
 export function ReservasDoDia() {
+  const { soLeitura } = permissoes(useAuth().usuario);
   const [dia, setDia] = useState(hojeEmBrasilia());
   const [aviso, setAviso] = useState('');
   const [mexendo, setMexendo] = useState<number | null>(null);
@@ -23,7 +24,6 @@ export function ReservasDoDia() {
     setAviso('');
     try {
       const { mensagem } = await api.mudarStatus(reserva.id, para);
-      // A API responde "Status atualizado. 1 cliente(s) da lista de espera ganharam mesa": só a parte da fila interessa.
       const extra = mensagem.replace(/^Status atualizado\.?\s*/, '');
       setAviso(`${reserva.nomeCliente}: ${feito}.${extra ? ` ${extra}.` : ''}`);
       await recarregar();
@@ -57,16 +57,14 @@ export function ReservasDoDia() {
               <strong>{r.nomeCliente}</strong>
               <span>
                 {r.pessoas} {r.pessoas === 1 ? 'pessoa' : 'pessoas'} · mesa {r.mesaNumero} ·{' '}
-                <a href={`https://wa.me/55${r.telefone}`} target="_blank" rel="noreferrer">
-                  {r.telefone}
-                </a>
+                <Telefone numero={r.telefone} escondido={soLeitura} />
               </span>
               {r.observacao && <em>“{r.observacao}”</em>}
               {r.status === 'aguardando_sinal' && r.expiraEm && <small>Expira às {horaDe(r.expiraEm)}</small>}
             </div>
             <span className={`etiqueta-status ${r.status}`}>{NOME_STATUS[r.status]}</span>
             <div className="botoes">
-              {ACOES[r.status].map((a) => (
+              {!soLeitura && ACOES[r.status].map((a) => (
                 <button
                   key={a.para}
                   type="button"
@@ -114,5 +112,14 @@ export function Numero({ valor, rotulo }: { valor: number | string; rotulo: stri
       <strong>{valor}</strong>
       <span>{rotulo}</span>
     </div>
+  );
+}
+
+export function Telefone({ numero, escondido }: { numero: string; escondido: boolean }) {
+  if (escondido) return <>{numero}</>;
+  return (
+    <a href={`https://wa.me/55${numero}`} target="_blank" rel="noreferrer">
+      {numero}
+    </a>
   );
 }

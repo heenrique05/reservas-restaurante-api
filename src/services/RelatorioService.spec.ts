@@ -2,7 +2,6 @@ import type { RelatorioRepository } from '../repositories/RelatorioRepository';
 import { validarPeriodo } from '../validacao/relatorios';
 import { RelatorioService } from './RelatorioService';
 
-// O banco já devolve as linhas agrupadas; aqui só testamos as contas em cima delas.
 function criarSut() {
   const repositorio: RelatorioRepository = {
     reservasPorDiaEStatus: jest.fn().mockResolvedValue([

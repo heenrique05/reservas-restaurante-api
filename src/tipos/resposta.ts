@@ -1,5 +1,4 @@
-// Formato padrão de toda resposta da API.
-// Seção 22: interface genérica. Escreve uma vez, serve pra qualquer dado.
+// Toda resposta da API: { sucesso, dados?, mensagem? }
 
 export interface RespostaApi<T> {
   sucesso: boolean;

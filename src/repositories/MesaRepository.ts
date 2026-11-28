@@ -6,4 +6,5 @@ export interface MesaRepository {
   criar(dados: NovaMesa): Promise<Mesa>;
   criarVarias(lista: NovaMesa[]): Promise<Mesa[]>;
   atualizar(id: number, dados: EditarMesa): Promise<Mesa | undefined>;
+  remover(id: number): Promise<boolean>;
 }

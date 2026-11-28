@@ -3,9 +3,7 @@ import path from 'node:path';
 import knex, { type Knex } from 'knex';
 import { obrigatoria } from '../config/env';
 
-// Configuração do Knex (seção 32).
-// A API usa a conexão com pooler, que aguenta mais acessos ao mesmo tempo.
-// As migrations usam a conexão direta.
+// A API usa a conexão com pooler; as migrations, a direta.
 export function configuracao(usarPooler = true): Knex.Config {
   const url = usarPooler
     ? (process.env.DATABASE_URL_POOLED ?? obrigatoria('DATABASE_URL'))
@@ -19,10 +17,8 @@ export function configuracao(usarPooler = true): Knex.Config {
   };
 }
 
-// Rodando com tsx as migrations são .ts; depois do build viram .js.
-// O Knex guarda o nome com a extensão no histórico, e aí uma migration feita
-// no seu PC (.ts) pareceria "sumida" no servidor (.js). Guardando sem a
-// extensão, o histórico é o mesmo nos dois lugares.
+// O Knex grava o nome do arquivo com a extensão. Em dev é .ts e no build é .js, e aí
+// o servidor acharia que as migrations do dev sumiram. Sem extensão, o histórico bate.
 class MigrationsSemExtensao implements Knex.MigrationSource<string> {
   private pasta = path.join(__dirname, 'migrations');
   private extensao = path.extname(__filename);
@@ -44,8 +40,7 @@ class MigrationsSemExtensao implements Knex.MigrationSource<string> {
   }
 }
 
-// Singleton (seção 28): uma conexão só para a API inteira.
-// Cada new knex() abriria um pool novo de conexões com o banco.
+// Um pool de conexões só pra API inteira, criado na primeira consulta.
 export class Database {
   private static instancia: Knex | undefined;
 

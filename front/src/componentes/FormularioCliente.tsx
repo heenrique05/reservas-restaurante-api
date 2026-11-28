@@ -10,12 +10,10 @@ type Props = {
   onVoltar: () => void;
 };
 
-// As mesmas regras da API (validacao/reservas.ts), conferidas antes de enviar.
-// A API confere de novo: a validação do site é só pra ajudar o cliente.
+// Mesmas regras da API, só pra avisar antes de enviar.
 const TELEFONE = /^[1-9]{2}\d{8,9}$/;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-// "11987654321" vira "(11) 98765-4321" enquanto a pessoa digita
 function formatarTelefone(numeros: string): string {
   const n = numeros.slice(0, 11);
   if (n.length <= 2) return n;
@@ -24,7 +22,6 @@ function formatarTelefone(numeros: string): string {
   return `(${n.slice(0, 2)}) ${n.slice(2, 7)}-${n.slice(7)}`;
 }
 
-// Etapa 3: os dados de quem vai reservar.
 export function FormularioCliente({ descricao, listaDeEspera, enviando, erro, onEnviar, onVoltar }: Props) {
   const [dados, setDados] = useState<DadosCliente>({ nomeCliente: '', telefone: '', email: '', observacao: '' });
   const [problemas, setProblemas] = useState<string[]>([]);

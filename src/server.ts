@@ -5,9 +5,8 @@ import { Database } from './database/conexao';
 const porta = Number(process.env.PORT) || 3001;
 const A_CADA_MS = 30 * 1000;
 
-// De 30 em 30 segundos: reserva que passou do prazo do sinal vira "expirada"
-// e a mesa vai para o próximo da lista de espera.
-// Mesmo entre uma rodada e outra, uma reserva vencida já não segura a mesa (veja ocupaAMesa).
+// Reserva com o sinal vencido vira "expirada" e a mesa vai para a lista de espera.
+// Entre uma rodada e outra a mesa já aparece livre: ocupaAMesa() olha o prazo na hora.
 async function expirarSinaisVencidos() {
   try {
     const { expiradas, atendidosDaFila } = await reservaService.expirarVencidas();
@@ -25,8 +24,7 @@ const servidor = app.listen(porta, () => {
   setInterval(expirarSinaisVencidos, A_CADA_MS);
 });
 
-// Quando o Render desliga ou reinicia a API, ela termina os pedidos em andamento
-// e fecha a conexão com o banco direitinho, em vez de cair no meio de uma consulta.
+// Desligamento pelo Render: termina os pedidos em andamento antes de fechar o banco.
 process.on('SIGTERM', () => {
   servidor.close(() => {
     void Database.fechar().finally(() => process.exit(0));

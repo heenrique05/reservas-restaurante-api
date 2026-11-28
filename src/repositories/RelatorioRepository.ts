@@ -1,6 +1,6 @@
 import type { StatusEspera, StatusReserva } from '../tipos/dominio';
 
-// Linhas já agrupadas pelo banco (GROUP BY, seção 31). As contas finais ficam no service.
+// O banco agrupa; as porcentagens ficam no service.
 export type ContagemDiaStatus = { dia: string; status: StatusReserva; reservas: number; pessoas: number };
 
 export interface RelatorioRepository {

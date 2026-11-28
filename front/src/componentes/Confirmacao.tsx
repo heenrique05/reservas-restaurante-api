@@ -4,7 +4,6 @@ import { Contagem } from './Contagem';
 
 type Props = { resultado: Resultado; onNova: () => void };
 
-// Etapa 4: deu certo! Mostra o que foi feito e o próximo passo.
 export function Confirmacao({ resultado, onNova }: Props) {
   const item = resultado.tipo === 'reserva' ? resultado.reserva : resultado.entrada;
   const quando = `${diaPorExtenso(item.dataHora)}, às ${horaDe(item.dataHora)}`;

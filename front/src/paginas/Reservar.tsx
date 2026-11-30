@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api, ErroApi } from '../api';
+import { Cardapio } from '../componentes/Cardapio';
 import { Confirmacao } from '../componentes/Confirmacao';
 import { EscolhaDia } from '../componentes/EscolhaDia';
 import { FormularioCliente } from '../componentes/FormularioCliente';
@@ -90,6 +91,9 @@ export function Reservar() {
           Reserve sua mesa, <em>nós cuidamos do fogo.</em>
         </h1>
         <p className="subtitulo">Aberto todos os dias, das 11h à 1h. Cada reserva garante a mesa por 2h30.</p>
+        <a href="#cardapio" className="link-cardapio">
+          Ver o cardápio
+        </a>
       </header>
 
       {!resultado && <Salao />}
@@ -136,6 +140,8 @@ export function Reservar() {
           </>
         )}
       </main>
+
+      <Cardapio />
 
       <footer className="rodape">
         Projeto de portfólio · Henrique · React + API Node/Express · <Link to="/painel">Área do restaurante</Link>

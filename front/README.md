@@ -41,6 +41,7 @@ Para apontar pra outra API, crie um `.env` com base no `.env.example`.
 src/
   api.ts            todas as chamadas à API num lugar só
   horarios.ts       regras de horário (as mesmas da API)
+  cardapio.ts       os pratos e preços do cardápio (é só editar aqui)
   tipos.ts          formatos dos dados
   auth.tsx          quem está logado (Context do React)
   App.tsx           o mapa do site: cada endereço, uma tela (React Router)

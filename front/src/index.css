@@ -480,3 +480,50 @@ h1, h2, h3, .numero strong, .linha .hora, .mesa-numero, .contagem strong, .marca
 @media (prefers-reduced-motion: reduce) {
   .salao svg, .salao-vela, .salao-chama, .salao-brilho, .salao-fogo-brilho { animation: none; }
 }
+
+/* ---------- Cardápio ---------- */
+html { scroll-behavior: smooth; }
+.link-cardapio {
+  position: relative; display: inline-block; margin-top: 14px;
+  color: var(--brasa); font-weight: 600; font-size: 0.95rem; text-decoration: none;
+  border-bottom: 1px solid rgba(212, 176, 106, 0.4); padding-bottom: 2px;
+  animation: surgir 0.9s 0.45s ease-out both;
+}
+.link-cardapio::after { content: ' ↓'; }
+.link-cardapio:hover { color: var(--brasa-escura); border-color: var(--brasa-escura); }
+
+.cardapio { scroll-margin-top: 24px; text-align: center; padding-top: 24px; }
+.cardapio h2 { margin: 4px 0 22px; font-family: var(--fonte-titulo); font-weight: 500; font-size: clamp(2.4rem, 6vw, 3.2rem); }
+.abas { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 26px; }
+.aba {
+  padding: 10px 18px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--linha); background: transparent; color: var(--tinta-suave);
+  font-weight: 600; font-size: 0.9rem; transition: background 0.2s, color 0.2s, border-color 0.2s, transform 0.2s;
+}
+.aba:hover { border-color: var(--brasa); color: var(--tinta); transform: translateY(-2px); }
+.aba.ativa { background: var(--brasa); border-color: var(--brasa); color: var(--sobre-ouro); }
+
+.pratos { list-style: none; margin: 0; padding: 26px 28px; text-align: left; display: flex; flex-direction: column; gap: 20px;
+  background: var(--superficie); border: 1px solid var(--linha); border-radius: var(--raio); }
+.prato { animation: surgir 0.45s ease-out both; }
+.prato-linha { display: flex; align-items: baseline; gap: 10px; }
+.prato-nome { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; min-width: 0; }
+.prato-linha strong { font-family: var(--fonte-titulo); font-size: 1.45rem; font-weight: 600; }
+.pontilhado { flex: 1; min-width: 24px; border-bottom: 2px dotted #3e4a44; transform: translateY(-5px); }
+.preco { font-family: var(--fonte-titulo); font-size: 1.35rem; font-weight: 700; color: var(--brasa); white-space: nowrap; font-variant-numeric: lining-nums; }
+.selo-casa {
+  padding: 2px 9px; border-radius: 999px; white-space: nowrap;
+  font-size: 0.68rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--sobre-ouro); background: linear-gradient(90deg, #d4b06a, #f6dfa6); transform: translateY(-3px);
+}
+.prato p { margin: 4px 0 0; color: var(--tinta-suave); line-height: 1.5; font-size: 0.95rem; }
+.cardapio-nota { margin: 14px 0 0; font-size: 0.8rem; color: var(--tinta-suave); }
+
+@media (max-width: 560px) {
+  .pratos { padding: 20px 18px; }
+  .prato-linha { align-items: flex-start; }
+  .prato-nome { flex: 1; }
+  .prato-linha strong { font-size: 1.3rem; }
+  .pontilhado { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .prato, .link-cardapio { animation: none; } html { scroll-behavior: auto; } }

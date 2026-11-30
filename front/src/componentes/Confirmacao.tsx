@@ -1,6 +1,7 @@
 import { diaPorExtenso, horaDe } from '../horarios';
 import type { Resultado } from '../tipos';
 import { Contagem } from './Contagem';
+import { Confete } from './Efeitos';
 
 type Props = { resultado: Resultado; onNova: () => void };
 
@@ -12,6 +13,7 @@ export function Confirmacao({ resultado, onNova }: Props) {
     <section className="cartao confirmacao">
       {resultado.tipo === 'reserva' ? (
         <>
+          <Confete />
           <p className="etiqueta">Reserva nº {resultado.reserva.id}</p>
           <h2>Sua mesa está separada, {primeiroNome(item.nomeCliente)}!</h2>
           <p className="quando">

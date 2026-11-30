@@ -1,21 +1,23 @@
-/* Império da Brasa: carvão, brasa e fogo. Todas as cores saem daqui. */
+/* Império da Brasa: carvão e ouro. Todas as cores saem daqui. */
 :root {
   color-scheme: dark; /* calendário e listas do navegador no modo escuro */
-  --papel: #120c0a; /* fundo da página: carvão */
-  --papel-escuro: #2a1f1a; /* preenchimentos discretos */
-  --superficie: #1b1411; /* cartões */
-  --superficie-2: #0b0706; /* topo do painel */
-  --campo: #100b09; /* campos de formulário */
-  --tinta: #f4e9dd; /* texto */
-  --tinta-suave: #b3a093;
-  --brasa: #e8622a;
-  --brasa-escura: #ff7a3d; /* no escuro, o "hover" fica mais aceso */
+  --papel: #0f1412; /* fundo: carvão esverdeado */
+  --papel-escuro: #1d2522; /* preenchimentos discretos */
+  --superficie: #151c19; /* cartões */
+  --superficie-2: #0b0f0d; /* topo do painel */
+  --campo: #0f1412; /* campos de formulário */
+  --tinta: #ece5d8; /* texto */
+  --tinta-suave: #a9b3ad;
+  --brasa: #d4b06a; /* o dourado: botões, destaques, links */
+  --brasa-escura: #f0d08e; /* hover */
+  --sobre-ouro: #0f1412; /* texto em cima do dourado */
+  --fogo: #e8622a; /* só pro brilho da brasa */
   --oliva: #9cc078;
-  --linha: #3a2c25;
+  --linha: #2c3631;
   --erro: #ff8f7f;
-  --raio: 14px;
-  --fonte-titulo: 'Oswald', 'Arial Narrow', Impact, sans-serif;
-  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --raio: 16px;
+  --fonte-titulo: 'Cormorant Garamond', Georgia, serif;
+  font-family: Manrope, 'Segoe UI', system-ui, sans-serif;
   color: var(--tinta);
   background: var(--papel);
   -webkit-font-smoothing: antialiased;
@@ -25,7 +27,7 @@
 body {
   margin: 0;
   /* o brilho da brasa vindo de cima */
-  background: radial-gradient(ellipse 90% 55% at 50% -10%, rgba(232, 98, 42, 0.22), transparent 70%), var(--papel);
+  background: radial-gradient(ellipse 80% 45% at 50% 0%, rgba(232, 98, 42, 0.16), rgba(212, 176, 106, 0.05) 45%, transparent 75%), var(--papel);
   background-attachment: fixed;
   min-height: 100vh;
 }
@@ -48,8 +50,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
   margin: 0;
   font-family: var(--fonte-titulo);
   font-weight: 700;
-  font-size: 1.15rem;
-  letter-spacing: 0.22em;
+  font-size: 1.3rem;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--tinta);
 }
@@ -69,14 +71,51 @@ button, input, select, textarea { font: inherit; color: inherit; }
   60% { transform: scale(0.98, 1.03) rotate(1.2deg); }
 }
 @media (prefers-reduced-motion: reduce) { .marca-completa .chama { animation: none; } }
+.topo { position: relative; }
 .topo h1 {
-  margin: 22px 0 8px;
+  position: relative;
+  margin: 22px 0 12px;
   font-family: var(--fonte-titulo);
-  font-size: clamp(2.2rem, 7vw, 3.2rem);
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  line-height: 1.05;
+  font-size: clamp(2.6rem, 8vw, 4.2rem);
+  font-weight: 500;
+  line-height: 1;
+  animation: surgir 0.9s 0.1s ease-out both;
+}
+.topo h1 em {
+  font-style: italic;
+  background: linear-gradient(90deg, #d4b06a, #f6dfa6, #e8622a, #d4b06a);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: brilho-texto 5s linear infinite;
+}
+.topo .subtitulo { position: relative; animation: surgir 0.9s 0.3s ease-out both; }
+@keyframes surgir { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes brilho-texto { to { background-position: 200% 50%; } }
+
+/* Fagulhas subindo atrás do topo */
+.fagulhas { position: absolute; inset: -40px -20vw 0; overflow: hidden; pointer-events: none; }
+.fagulhas span {
+  position: absolute; bottom: 0; border-radius: 50%;
+  animation: fagulha var(--t) var(--atraso) ease-out infinite;
+}
+@keyframes fagulha {
+  0% { transform: translate(0, 0) scale(1); opacity: 0; }
+  10% { opacity: 1; }
+  100% { transform: translate(var(--dx), -380px) scale(0.2); opacity: 0; }
+}
+
+/* Confete dourado na reserva */
+.confete { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 20; }
+.confete span { position: absolute; top: -20px; animation: cair var(--t) var(--atraso) cubic-bezier(.2,.6,.4,1) forwards; }
+@keyframes cair {
+  0% { transform: translateY(0) rotate(0) rotateY(0); opacity: 1; }
+  100% { transform: translateY(105vh) rotate(720deg) rotateY(540deg); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fagulhas, .confete { display: none; }
+  .topo h1, .topo .subtitulo, .topo h1 em, .horario { animation: none; }
 }
 .subtitulo { margin: 0; color: var(--tinta-suave); }
 
@@ -103,7 +142,7 @@ input, select, textarea {
 }
 textarea { resize: vertical; }
 input:focus, select:focus, textarea:focus, button:focus-visible {
-  outline: 3px solid rgba(232, 98, 42, 0.35);
+  outline: 3px solid rgba(212, 176, 106, 0.35);
   border-color: var(--brasa);
 }
 
@@ -119,13 +158,14 @@ input:focus, select:focus, textarea:focus, button:focus-visible {
   border: none;
   border-radius: 10px;
   background: var(--brasa);
-  color: white;
+  color: var(--sobre-ouro);
   font-weight: 700;
   cursor: pointer;
-  transition: background 0.15s, transform 0.1s, box-shadow 0.15s;
-  box-shadow: 0 8px 22px -10px rgba(232, 98, 42, 0.8);
+  transition: background 0.15s, transform 0.15s, box-shadow 0.15s;
+  box-shadow: 0 10px 26px -12px rgba(212, 176, 106, 0.8);
 }
 .botao:hover:not(:disabled) { background: var(--brasa-escura); }
+.botao:hover:not(:disabled) { transform: translateY(-1px); }
 .botao:active:not(:disabled) { transform: translateY(1px); }
 .botao:disabled { opacity: 0.6; cursor: wait; }
 .botao.secundario {
@@ -152,26 +192,28 @@ input:focus, select:focus, textarea:focus, button:focus-visible {
   border: 1px solid var(--linha);
   background: var(--superficie);
   cursor: pointer;
-  transition: border-color 0.15s, background 0.15s;
+  transition: border-color 0.15s, background 0.15s, transform 0.2s;
+  animation: surgir 0.4s calc(var(--i, 0) * 25ms) ease-out both;
 }
 .horario strong { font-size: 1.05rem; }
 .horario small { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; }
 .horario.livre small { color: var(--oliva); }
 .horario.lotado { background: var(--papel-escuro); color: var(--tinta-suave); }
-.horario:hover { border-color: var(--brasa); }
+.horario:hover { border-color: var(--brasa); transform: translateY(-2px); }
 .horario.escolhido {
-  box-shadow: 0 0 0 3px rgba(232, 98, 42, 0.25), 0 8px 22px -10px rgba(232, 98, 42, 0.9);
+  box-shadow: 0 0 0 3px rgba(212, 176, 106, 0.25), 0 0 28px rgba(212, 176, 106, 0.45);
   background: var(--brasa);
   border-color: var(--brasa);
-  color: white;
+  color: var(--sobre-ouro);
 }
-.horario.escolhido small { color: white; }
+.horario.escolhido small { color: var(--sobre-ouro); }
 
 .formulario { display: flex; flex-direction: column; gap: 14px; scroll-margin-top: 16px; }
 .cabeca-form h2, .confirmacao h2 {
   margin: 2px 0 0;
   font-family: var(--fonte-titulo);
-  font-size: 1.35rem;
+  font-size: 1.7rem;
+  font-weight: 600;
 }
 .cabeca-form h2::first-letter { text-transform: uppercase; }
 .etiqueta {
@@ -246,7 +288,7 @@ a { color: var(--brasa); }
   color: var(--tinta); text-decoration: none; font-weight: 600; font-size: 0.92rem;
 }
 .menu a:hover { background: rgba(255, 255, 255, 0.08); }
-.menu a.active { background: var(--brasa); }
+.menu a.active { background: var(--brasa); color: var(--sobre-ouro); }
 .painel-topo .botao.secundario { color: var(--tinta); border-color: rgba(255, 255, 255, 0.25); }
 .painel-topo .botao.secundario:hover { background: rgba(255, 255, 255, 0.08); }
 
@@ -256,7 +298,7 @@ a { color: var(--brasa); }
 
 .seletor-dia { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .seletor-dia h2 {
-  margin: 0; font-family: var(--fonte-titulo); font-size: 1.5rem;
+  margin: 0; font-family: var(--fonte-titulo); font-size: 1.9rem; font-weight: 600;
 }
 .seletor-dia h2::first-letter { text-transform: uppercase; }
 .seletor-dia input { width: auto; margin-left: auto; }
@@ -267,7 +309,7 @@ a { color: var(--brasa); }
   padding: 16px 18px; border-radius: var(--raio);
   background: var(--superficie); border: 1px solid var(--linha);
 }
-.numero strong { font-size: 1.8rem; font-family: var(--fonte-titulo); font-variant-numeric: tabular-nums; }
+.numero strong { font-size: 2.2rem; font-family: var(--fonte-titulo); font-variant-numeric: tabular-nums; }
 .numero span { color: var(--tinta-suave); font-size: 0.85rem; }
 
 .aviso-painel {
@@ -281,7 +323,7 @@ a { color: var(--brasa); }
   padding: 14px 16px; border-radius: 12px;
   background: var(--superficie); border: 1px solid var(--linha);
 }
-.linha .hora { font-family: var(--fonte-titulo); font-size: 1.25rem; font-weight: 700; }
+.linha .hora { font-family: var(--fonte-titulo); font-size: 1.5rem; font-weight: 700; }
 .quem-reservou { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .quem-reservou span, .quem-reservou small { color: var(--tinta-suave); font-size: 0.88rem; }
 .quem-reservou em { color: var(--tinta-suave); font-size: 0.88rem; }
@@ -297,7 +339,7 @@ a { color: var(--brasa); }
   font-size: 0.75rem; font-weight: 700; background: var(--papel-escuro); color: var(--tinta-suave);
 }
 .etiqueta-status.confirmada, .etiqueta-status.concluida, .etiqueta-status.atendida { background: rgba(156, 192, 120, 0.16); color: #c3dea6; }
-.etiqueta-status.aguardando_sinal, .etiqueta-status.aguardando { background: rgba(232, 98, 42, 0.18); color: #ffab7a; }
+.etiqueta-status.aguardando_sinal, .etiqueta-status.aguardando { background: rgba(212, 176, 106, 0.16); color: #e6c98a; }
 .etiqueta-status.nao_compareceu { background: rgba(255, 110, 90, 0.12); color: var(--erro); }
 
 .grupo h3 { font-family: var(--fonte-titulo); font-size: 1.15rem; margin: 6px 0 8px; }
@@ -397,10 +439,13 @@ th { color: var(--tinta-suave); font-weight: 600; font-size: 0.8rem; }
 
 .faixa-demo {
   margin: 0; padding: 10px 20px; text-align: center; font-size: 0.88rem;
-  background: rgba(232, 98, 42, 0.14); color: #ffbf96; border-bottom: 1px solid var(--linha);
+  background: rgba(212, 176, 106, 0.12); color: #e6c98a; border-bottom: 1px solid var(--linha);
 }
 
 .demo { display: flex; flex-direction: column; gap: 10px; text-align: center; align-items: center; }
 .demo p { margin: 0; color: var(--tinta-suave); line-height: 1.5; }
 .demo strong { color: var(--tinta); }
 .demo .credenciais { font-family: ui-monospace, Consolas, monospace; font-size: 0.85rem; color: var(--brasa); }
+
+/* A Cormorant usa números "de texto" (que descem da linha). Em hora e contagem, alinhados. */
+h1, h2, h3, .numero strong, .linha .hora, .mesa-numero, .contagem strong, .marca-nome { font-variant-numeric: lining-nums tabular-nums; }

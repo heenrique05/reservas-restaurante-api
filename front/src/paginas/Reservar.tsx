@@ -5,6 +5,7 @@ import { Confirmacao } from '../componentes/Confirmacao';
 import { EscolhaDia } from '../componentes/EscolhaDia';
 import { FormularioCliente } from '../componentes/FormularioCliente';
 import { GradeHorarios } from '../componentes/GradeHorarios';
+import { Fagulhas } from '../componentes/Efeitos';
 import { Marca } from '../componentes/Logo';
 import { dataHoraIso, diaPorExtenso, hojeEmBrasilia, jaPassou, todosOsHorarios } from '../horarios';
 import type { DadosCliente, Horario, Resultado } from '../tipos';
@@ -82,8 +83,11 @@ export function Reservar() {
   return (
     <div className="pagina">
       <header className="topo">
+        <Fagulhas />
         <Marca />
-        <h1>Reserve sua mesa</h1>
+        <h1>
+          Reserve sua mesa, <em>nós cuidamos do fogo.</em>
+        </h1>
         <p className="subtitulo">Aberto todos os dias, das 11h à 1h. Cada reserva garante a mesa por 2h30.</p>
       </header>
 

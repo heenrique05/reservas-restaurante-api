@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import type { Horario } from '../tipos';
 
 type Props = {
@@ -22,13 +23,14 @@ export function GradeHorarios({ horarios, escolhido, onEscolher }: Props) {
       </p>
 
       <div className="grade">
-        {horarios.map((h) => (
+        {horarios.map((h, i) => (
           <button
             key={h.horario}
             type="button"
             className={`horario ${h.livre ? 'livre' : 'lotado'} ${escolhido === h.horario ? 'escolhido' : ''}`}
             onClick={() => onEscolher(h)}
             aria-pressed={escolhido === h.horario}
+            style={{ '--i': i } as CSSProperties}
           >
             <strong>{h.horario}</strong>
             <small>{h.livre ? 'livre' : 'lista de espera'}</small>

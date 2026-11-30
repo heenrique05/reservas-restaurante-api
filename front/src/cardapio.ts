@@ -6,10 +6,10 @@ export type Categoria = { id: string; nome: string; pratos: Prato[] };
 
 export const CARDAPIO: Categoria[] = [
   {
-    id: 'parrilla',
-    nome: 'Da parrilla',
+    id: 'brasa',
+    nome: 'Na brasa',
     pratos: [
-      { nome: 'Picanha na parrilla', descricao: '400 g, corte alto, sal grosso e brasa de carvalho. Serve 2 pessoas.', preco: 129, assinatura: true },
+      { nome: 'Picanha na brasa', descricao: '400 g, corte alto, sal grosso e brasa de carvalho. Serve 2 pessoas.', preco: 129, assinatura: true },
       { nome: 'Costela fogo de chão', descricao: '12 horas no fogo lento, desmanchando no garfo.', preco: 112, assinatura: true },
       { nome: 'Ancho', descricao: '350 g de miolo do contrafilé, marmorizado e suculento.', preco: 118 },
       { nome: 'Bife de chorizo', descricao: '350 g, crosta tostada e ponto rosado por dentro.', preco: 108 },

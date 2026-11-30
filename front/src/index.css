@@ -464,7 +464,7 @@ h1, h2, h3, .numero strong, .linha .hora, .mesa-numero, .contagem strong, .marca
 }
 .salao-vela, .salao-chama { transform-box: fill-box; transform-origin: 50% 100%; }
 .salao-vela { animation: vela 1.1s ease-in-out infinite alternate; }
-.salao-chama { animation: chama-parrilla 0.8s ease-in-out infinite alternate; }
+.salao-chama { animation: chama-fogo 0.8s ease-in-out infinite alternate; }
 .salao-brilho { animation: pulso 3.5s ease-in-out infinite; }
 .salao-fogo-brilho { animation: pulso 2.2s ease-in-out infinite; }
 @keyframes vela {
@@ -472,7 +472,7 @@ h1, h2, h3, .numero strong, .linha .hora, .mesa-numero, .contagem strong, .marca
   50% { transform: scale(0.88, 1.18) rotate(2deg); }
   100% { transform: scale(1.06, 0.9) rotate(-1deg); }
 }
-@keyframes chama-parrilla {
+@keyframes chama-fogo {
   0% { transform: scaleY(0.82) skewX(-3deg); opacity: 0.85; }
   100% { transform: scaleY(1.18) skewX(3deg); opacity: 1; }
 }

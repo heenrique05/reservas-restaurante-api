@@ -1,4 +1,4 @@
-// Ilustração do salão (SVG feito à mão): mesas postas, velas, lustres e a parrilla ao fundo.
+// Ilustração do salão (SVG feito à mão): mesas postas, velas, lustres e a churrasqueira ao fundo.
 // As animações (velas, lustres e fogo) estão no index.css, nas classes "salao-*".
 
 type Mesa = { x: number; y: number; rx: number };
@@ -11,7 +11,7 @@ const MESAS: Mesa[] = [
 
 const LUSTRES = [300, 600, 900];
 const JANELAS = [70, 250, 830, 1010];
-const CHAMAS_PARRILLA = [508, 548, 588, 628, 668];
+const CHAMAS_FOGO = [508, 548, 588, 628, 668];
 
 function Vela({ x, y, atraso }: { x: number; y: number; atraso: number }) {
   return (
@@ -63,7 +63,7 @@ function MesaPosta({ x, y, rx }: Mesa) {
 export function Salao() {
   return (
     <figure className="salao">
-      <svg viewBox="0 0 1200 560" role="img" aria-label="Ilustração do salão do Império da Brasa: mesas postas à luz de velas, lustres dourados e a parrilla acesa ao fundo">
+      <svg viewBox="0 0 1200 560" role="img" aria-label="Ilustração do salão do Império da Brasa: mesas postas à luz de velas, lustres dourados e a churrasqueira acesa ao fundo">
         <defs>
           <linearGradient id="parede" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stopColor="#101614" />
@@ -115,12 +115,12 @@ export function Salao() {
           </g>
         ))}
 
-        {/* parrilla acesa ao fundo */}
+        {/* churrasqueira acesa ao fundo */}
         <ellipse cx="600" cy="250" rx="260" ry="120" fill="url(#brilhoFogo)" className="salao-fogo-brilho" />
         <rect x="470" y="180" width="260" height="150" rx="10" fill="#1d1510" stroke="#d4b06a" strokeOpacity="0.6" strokeWidth="2" />
         <rect x="490" y="200" width="220" height="100" rx="6" fill="#120b07" />
         <g>
-          {CHAMAS_PARRILLA.map((x, i) => (
+          {CHAMAS_FOGO.map((x, i) => (
             <path
               key={x}
               className="salao-chama"
@@ -130,7 +130,7 @@ export function Salao() {
             />
           ))}
         </g>
-        {/* brasas no fundo da parrilla */}
+        {/* brasas no fundo da churrasqueira */}
         <g>
           {[500, 522, 546, 570, 596, 620, 646, 670, 696].map((x, i) => (
             <ellipse key={x} cx={x} cy={296 - (i % 2) * 3} rx="11" ry="5" fill={i % 3 ? '#e8622a' : '#f6a640'} className="salao-brilho" style={{ animationDelay: `${i * 0.21}s` }} />
@@ -138,7 +138,7 @@ export function Salao() {
         </g>
         <line x1="490" y1="232" x2="710" y2="232" stroke="#3a2a1c" strokeWidth="3" />
         <text x="600" y="168" textAnchor="middle" fill="#d4b06a" fontSize="13" letterSpacing="6" fontFamily="Manrope, sans-serif" opacity="0.85">
-          PARRILLA
+          CHURRASQUEIRA
         </text>
 
         {/* lustres */}
@@ -157,7 +157,7 @@ export function Salao() {
 
         <rect x="1" y="1" width="1198" height="558" rx="22" fill="none" stroke="#d4b06a" strokeOpacity="0.35" strokeWidth="2" />
       </svg>
-      <figcaption>Nosso salão: mesas postas à luz de velas, com a parrilla acesa ao fundo.</figcaption>
+      <figcaption>Nosso salão: mesas postas à luz de velas, com a churrasqueira acesa ao fundo.</figcaption>
     </figure>
   );
 }

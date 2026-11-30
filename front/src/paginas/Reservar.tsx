@@ -7,6 +7,7 @@ import { FormularioCliente } from '../componentes/FormularioCliente';
 import { GradeHorarios } from '../componentes/GradeHorarios';
 import { Fagulhas } from '../componentes/Efeitos';
 import { Marca } from '../componentes/Logo';
+import { Salao } from '../componentes/Salao';
 import { dataHoraIso, diaPorExtenso, hojeEmBrasilia, jaPassou, todosOsHorarios } from '../horarios';
 import type { DadosCliente, Horario, Resultado } from '../tipos';
 
@@ -90,6 +91,8 @@ export function Reservar() {
         </h1>
         <p className="subtitulo">Aberto todos os dias, das 11h à 1h. Cada reserva garante a mesa por 2h30.</p>
       </header>
+
+      {!resultado && <Salao />}
 
       <main>
         {resultado ? (

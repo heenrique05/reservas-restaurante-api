@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { api } from '../api';
 import { useAuth } from '../auth';
 import { MAX_PESSOAS } from '../horarios';
@@ -119,8 +119,18 @@ export function MesasDoSalao() {
 }
 
 function NovaMesa({ proximoNumero, aoCriar }: { proximoNumero: number; aoCriar: (aviso: string) => Promise<void> }) {
-  const [numero, setNumero] = useState('');
+  // O campo já vem com o próximo número livre de verdade (não só de exemplo).
+  // Se a pessoa não mexeu nele, acompanha a lista de mesas.
+  const [numero, setNumero] = useState(String(proximoNumero));
+  const [mexeuNoNumero, setMexeuNoNumero] = useState(false);
   const [quantidade, setQuantidade] = useState(1);
+
+  useEffect(() => {
+    if (!mexeuNoNumero) setNumero(String(proximoNumero));
+  }, [proximoNumero, mexeuNoNumero]);
+
+  const inicio = Number(numero);
+  const numeroValido = Number.isInteger(inicio) && inicio >= 1 && inicio + quantidade - 1 <= 999;
   const [lugares, setLugares] = useState(4);
   const [erro, setErro] = useState('');
   const [enviando, setEnviando] = useState(false);
@@ -130,7 +140,6 @@ function NovaMesa({ proximoNumero, aoCriar }: { proximoNumero: number; aoCriar: 
     setErro('');
     setEnviando(true);
     try {
-      const inicio = Number(numero || proximoNumero);
       if (quantidade > 1) {
         const { dados } = await api.mesasEmLote(inicio, quantidade, lugares);
         await aoCriar(`${dados.length} mesas de ${lugares} lugares cadastradas (mesas ${inicio} a ${inicio + dados.length - 1}).`);
@@ -138,7 +147,7 @@ function NovaMesa({ proximoNumero, aoCriar }: { proximoNumero: number; aoCriar: 
         await api.novaMesa(inicio, lugares);
         await aoCriar(`Mesa ${inicio} cadastrada, com ${lugares} lugares.`);
       }
-      setNumero('');
+      setMexeuNoNumero(false);
       setQuantidade(1);
     } catch (e) {
       setErro(e instanceof Error ? e.message : 'Não deu certo');
@@ -157,8 +166,11 @@ function NovaMesa({ proximoNumero, aoCriar }: { proximoNumero: number; aoCriar: 
           min={1}
           max={999}
           value={numero}
-          placeholder={String(proximoNumero)}
-          onChange={(e) => setNumero(e.target.value)}
+          required
+          onChange={(e) => {
+            setNumero(e.target.value);
+            setMexeuNoNumero(true);
+          }}
         />
       </label>
       <label>
@@ -175,15 +187,16 @@ function NovaMesa({ proximoNumero, aoCriar }: { proximoNumero: number; aoCriar: 
           ))}
         </select>
       </label>
-      <button type="submit" className="botao" disabled={enviando}>
+      <button type="submit" className="botao" disabled={enviando || !numeroValido}>
         {enviando ? 'Salvando...' : quantidade > 1 ? `Cadastrar ${quantidade} mesas` : 'Cadastrar mesa'}
       </button>
-      {quantidade > 1 && (
-        <p className="dica-grupo">
-          Vai criar as mesas {Number(numero || proximoNumero)} a {Number(numero || proximoNumero) + quantidade - 1}, todas com {lugares}{' '}
-          lugares.
-        </p>
-      )}
+      <p className="dica-grupo">
+        {!numeroValido
+          ? 'Escolha um número de 1 a 999.'
+          : quantidade > 1
+            ? `Vai criar as mesas ${inicio} a ${inicio + quantidade - 1}, todas com ${lugares} lugares.`
+            : `Vai criar a mesa ${inicio}, com ${lugares} lugares.`}
+      </p>
       {erro && <p className="erros">{erro}</p>}
     </form>
   );

@@ -5,30 +5,7 @@ import type { CSSProperties } from 'react';
 
 type Estilo = CSSProperties & Record<`--${string}`, string>;
 
-const CORES_FAGULHA = ['#f6dfa6', '#e8622a', '#d4b06a'];
-
-export function Fagulhas({ quantidade = 22 }: { quantidade?: number }) {
-  return (
-    <div className="fagulhas" aria-hidden="true">
-      {Array.from({ length: quantidade }, (_, i) => {
-        const tamanho = 2 + (i % 4) * 2;
-        const estilo: Estilo = {
-          left: `${4 + ((i * 41) % 92)}%`,
-          width: tamanho,
-          height: tamanho,
-          background: CORES_FAGULHA[i % 3],
-          boxShadow: `0 0 ${6 + tamanho * 2}px ${i % 2 ? '#f97316' : '#d4b06a'}`,
-          '--dx': `${((i % 7) - 3) * 22}px`,
-          '--t': `${4.5 + (i % 6) * 0.8}s`,
-          '--atraso': `${(i * 0.37) % 6}s`,
-        };
-        return <span key={i} style={estilo} />;
-      })}
-    </div>
-  );
-}
-
-const CORES_CONFETE = ['#d4b06a', '#f6dfa6', '#e8622a', '#ece5d8', '#b8913f'];
+const CORES_CONFETE = ['#c5a669', '#f6dfa6', '#d85a19', '#ede9df', '#b8913f'];
 
 export function Confete({ quantidade = 60 }: { quantidade?: number }) {
   return (

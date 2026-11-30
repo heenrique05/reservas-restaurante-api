@@ -25,13 +25,14 @@ export function Chama({ tamanho = 56 }: { tamanho?: number }) {
   );
 }
 
+// Chama + IMPÉRIO, no estilo do layout feito no Figma.
 export function Marca({ pequena = false }: { pequena?: boolean }) {
   return (
     <div className={`marca-completa ${pequena ? 'pequena' : ''}`}>
-      <Chama tamanho={pequena ? 30 : 56} />
-      <div>
-        <p className="marca-nome">Império da Brasa</p>
-        {!pequena && <p className="marca-slogan">Churrascaria · cozinha de fogo</p>}
+      <Chama tamanho={pequena ? 30 : 48} />
+      <div className="marca-texto">
+        <p className="marca-nome">Império</p>
+        <p className="marca-slogan">da Brasa · São Paulo</p>
       </div>
     </div>
   );

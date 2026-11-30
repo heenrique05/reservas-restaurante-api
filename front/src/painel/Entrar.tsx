@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../auth';
 import { Marca } from '../componentes/Logo';
 import { CONTA_DEMO } from '../demo';
+import fotoImperio from '../assets/imperio-brasa.webp';
 
 export function Entrar() {
   const { entrar } = useAuth();
@@ -29,49 +30,76 @@ export function Entrar() {
   }
 
   return (
-    <div className="pagina entrar">
-      <header className="topo">
-        <Marca />
-        <h1>Área do restaurante</h1>
-        <p className="subtitulo">Entre com o e-mail e a senha da equipe.</p>
-      </header>
+    <div className="entrar-tela">
+      <aside className="entrar-foto">
+        <img src={fotoImperio} alt="" />
+        <div className="entrar-sombra" aria-hidden="true" />
+        <Link to="/" className="marca-link" aria-label="Voltar para o site">
+          <Marca pequena />
+        </Link>
+        <div className="entrar-frase">
+          <p className="sobrescrito">Área do restaurante</p>
+          <h2>
+            Quem cuida
+            <br />
+            <em>do fogo.</em>
+          </h2>
+          <p>Reservas do dia, lista de espera, mesas e o relatório do mês, tudo num lugar só.</p>
+        </div>
+      </aside>
 
-      <form className="cartao formulario" onSubmit={enviar}>
-        <label>
-          <span>E-mail</span>
-          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="username" required />
-        </label>
-        <label>
-          <span>Senha</span>
-          <input type="password" value={senha} onChange={(e) => setSenha(e.target.value)} autoComplete="current-password" required />
-        </label>
-        {erro && <p className="erros">{erro}</p>}
-        <button type="submit" className="botao" disabled={enviando}>
-          {enviando ? 'Entrando...' : 'Entrar'}
-        </button>
-      </form>
+      <div className="entrar-lado">
+        <div className="entrar-caixa">
+          <header>
+            <p className="sobrescrito">Equipe</p>
+            <h1>Entrar</h1>
+            <p className="subtitulo">Use o e-mail e a senha da equipe.</p>
+          </header>
 
-      <div className="cartao demo">
-        <p>
-          <strong>Só quer conhecer o painel?</strong> Entre com a conta de demonstração. Dá pra ver tudo, mas não dá pra
-          alterar nada.
-        </p>
-        <p className="credenciais">
-          {CONTA_DEMO.email} · {CONTA_DEMO.senha}
-        </p>
-        <button
-          type="button"
-          className="botao secundario"
-          disabled={enviando}
-          onClick={() => tentarEntrar(CONTA_DEMO.email, CONTA_DEMO.senha)}
-        >
-          Entrar como visitante
-        </button>
+          <form className="formulario" onSubmit={enviar}>
+            <label>
+              <span>E-mail</span>
+              <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="username" required />
+            </label>
+            <label>
+              <span>Senha</span>
+              <input
+                type="password"
+                value={senha}
+                onChange={(e) => setSenha(e.target.value)}
+                autoComplete="current-password"
+                required
+              />
+            </label>
+            {erro && <p className="erros">{erro}</p>}
+            <button type="submit" className="botao" disabled={enviando}>
+              {enviando ? 'Entrando...' : 'Entrar'}
+            </button>
+          </form>
+
+          <div className="demo">
+            <p>
+              <strong>Só quer conhecer o painel?</strong> Entre com a conta de demonstração. Dá pra ver tudo, mas não
+              dá pra alterar nada.
+            </p>
+            <p className="credenciais">
+              {CONTA_DEMO.email} · {CONTA_DEMO.senha}
+            </p>
+            <button
+              type="button"
+              className="botao secundario"
+              disabled={enviando}
+              onClick={() => tentarEntrar(CONTA_DEMO.email, CONTA_DEMO.senha)}
+            >
+              Entrar como visitante
+            </button>
+          </div>
+
+          <p className="rodape">
+            <Link to="/">← Voltar para o site</Link>
+          </p>
+        </div>
       </div>
-
-      <p className="rodape">
-        <Link to="/">Voltar para a página de reservas</Link>
-      </p>
     </div>
   );
 }

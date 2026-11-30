@@ -343,7 +343,7 @@ th { color: var(--tinta-suave); font-weight: 600; font-size: 0.8rem; }
 .mesa-lugares select { width: auto; padding: 6px 8px; }
 .mesa-lugares-texto { margin: 0; color: var(--tinta-suave); }
 
-.formulario-linha { display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 14px; align-items: end; }
+.formulario-linha { display: grid; grid-template-columns: 1fr 1fr auto; gap: 14px; align-items: end; }
 .formulario-linha h3, .formulario-linha .erros { grid-column: 1 / -1; margin: 0; }
 
 .linha-equipe { grid-template-columns: 44px 1fr auto auto; }

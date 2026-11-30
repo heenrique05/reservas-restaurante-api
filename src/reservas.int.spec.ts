@@ -59,19 +59,26 @@ descrever('Mesas, reservas e lista de espera (integração)', () => {
     expect(comoFuncionario.status).toBe(403);
   });
 
-  it('should create a batch of tables, all or nothing', async () => {
+  it('should create a batch of tables, skipping numbers already in use', async () => {
     const lote = (corpo: object) => request(app).post('/mesas/lote').set('Authorization', dono).send(corpo);
 
     const vinte = await lote({ numeroInicial: 1, quantidade: 20, lugares: 2 });
     expect(vinte.status).toBe(201);
     expect(vinte.body.dados).toHaveLength(20);
 
-    // 15 a 24: os números 15 a 20 já existem, então nenhuma mesa nova pode entrar.
-    const repetido = await lote({ numeroInicial: 15, quantidade: 10, lugares: 4 });
-    expect(repetido.status).toBe(409);
-    expect(repetido.body.mensagem).toBe('As mesas 15, 16, 17, 18, 19, 20 já existem. Comece pela mesa 21.');
-    const { total } = (await Database.conexao()('mesas').count({ total: '*' }).first()) as { total: string };
-    expect(Number(total)).toBe(20);
+    await criarMesa(25, 6);
+    const mais = await lote({ numeroInicial: 15, quantidade: 8, lugares: 4 });
+    expect(mais.status).toBe(201);
+    expect(mais.body.dados.map((m: { numero: number }) => m.numero)).toEqual([21, 22, 23, 24, 26, 27, 28, 29]);
+
+    // Sem número inicial: começa da 1 e reaproveita o buraco de uma mesa apagada.
+    const mesa5 = vinte.body.dados.find((m: { numero: number }) => m.numero === 5);
+    await request(app).delete(`/mesas/${mesa5.id}`).set('Authorization', dono);
+    const automatico = await lote({ quantidade: 2, lugares: 2 });
+    expect(automatico.body.dados.map((m: { numero: number }) => m.numero)).toEqual([5, 30]);
+
+    const semEspaco = await lote({ numeroInicial: 995, quantidade: 10, lugares: 2 });
+    expect(semEspaco.status).toBe(400);
 
     const comoFuncionario = await request(app).post('/mesas/lote').set('Authorization', funcionario).send({ numeroInicial: 50, quantidade: 2, lugares: 2 });
     expect(comoFuncionario.status).toBe(403);

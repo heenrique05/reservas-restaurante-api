@@ -36,19 +36,20 @@ export class KnexMesaRepository implements MesaRepository {
     }
   }
 
-  // Um INSERT só: se um número já existir, nenhuma mesa entra.
+  numerosEmUso() {
+    return this.tabela.pluck('numero') as Promise<number[]>;
+  }
+
+  // Um INSERT só: ou entram todas, ou nenhuma.
   async criarVarias(lista: NovaMesa[]) {
     try {
       return await this.tabela.insert(lista).returning(COLUNAS);
     } catch (erro) {
-      if ((erro as { code?: string }).code !== VIOLACAO_UNICA) throw erro;
-
-      const numeros = lista.map((m) => m.numero);
-      const repetidos = await this.tabela.whereIn('numero', numeros).orderBy('numero').pluck('numero');
-      const { maior } = (await this.tabela.max({ maior: 'numero' }).first()) as { maior: number };
-      throw Erros.conflito(
-        `${repetidos.length === 1 ? 'A mesa' : 'As mesas'} ${repetidos.join(', ')} já ${repetidos.length === 1 ? 'existe' : 'existem'}. Comece pela mesa ${maior + 1}.`,
-      );
+      // Só acontece se alguém cadastrar a mesma mesa no mesmo instante.
+      if ((erro as { code?: string }).code === VIOLACAO_UNICA) {
+        throw Erros.conflito('Outra pessoa cadastrou mesas ao mesmo tempo. Tente de novo.');
+      }
+      throw erro;
     }
   }
 

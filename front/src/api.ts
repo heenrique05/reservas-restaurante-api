@@ -107,8 +107,7 @@ export const api = {
 
   novaMesa: (numero: number, lugares: number) => chamar<Mesa>('/mesas', enviar('POST', { numero, lugares })),
 
-  mesasEmLote: (numeroInicial: number, quantidade: number, lugares: number) =>
-    chamar<Mesa[]>('/mesas/lote', enviar('POST', { numeroInicial, quantidade, lugares })),
+  mesasEmLote: (quantidade: number, lugares: number) => chamar<Mesa[]>('/mesas/lote', enviar('POST', { quantidade, lugares })),
 
   apagarMesa: (id: number) => chamar<null>(`/mesas/${id}`, enviar('DELETE')),
 

@@ -42,23 +42,34 @@ export function validarEdicaoMesa(corpo: unknown): EditarMesa {
   return edicao;
 }
 
-// { numeroInicial: 1, quantidade: 20, lugares: 2 } -> mesas 1 a 20, de 2 lugares.
 export const MAX_MESAS_POR_LOTE = 50;
+export const MAIOR_NUMERO_DE_MESA = 999;
 
-export function validarLoteMesas(corpo: unknown): NovaMesa[] {
+export type PedidoDeLote = { numeroInicial: number; quantidade: number; lugares: number };
+
+export function validarLoteMesas(corpo: unknown): PedidoDeLote {
   const dados = (corpo ?? {}) as Record<string, unknown>;
-  const inicio = inteiro(dados.numeroInicial, 1, 999);
+  // Sem número inicial, começa da 1: assim os buracos deixados por mesas apagadas são reaproveitados.
+  const numeroInicial = dados.numeroInicial === undefined ? 1 : inteiro(dados.numeroInicial, 1, MAIOR_NUMERO_DE_MESA);
   const quantidade = inteiro(dados.quantidade, 1, MAX_MESAS_POR_LOTE);
   const lugares = inteiro(dados.lugares, 1, regras.maxPessoas);
   const problemas: string[] = [];
 
-  if (inicio === undefined) problemas.push('O número inicial precisa ser um inteiro de 1 a 999');
+  if (numeroInicial === undefined) problemas.push(`O número inicial precisa ser um inteiro de 1 a ${MAIOR_NUMERO_DE_MESA}`);
   if (quantidade === undefined) problemas.push(`A quantidade precisa ser de 1 a ${MAX_MESAS_POR_LOTE}`);
   if (lugares === undefined) problemas.push(`Os lugares precisam ser um inteiro de 1 a ${regras.maxPessoas}`);
-  if (inicio !== undefined && quantidade !== undefined && inicio + quantidade - 1 > 999) {
-    problemas.push('O número da última mesa passaria de 999');
-  }
   falharSeHouver(problemas);
 
-  return Array.from({ length: quantidade! }, (_, i) => ({ numero: inicio! + i, lugares: lugares!, ativa: true }));
+  return { numeroInicial: numeroInicial!, quantidade: quantidade!, lugares: lugares! };
+}
+
+// Os próximos números livres a partir de "inicio", pulando os que já existem.
+// Ex.: mesas 1 a 20 e 40 existem; a partir da 15, 22 mesas -> 21 a 39 e 41 a 43.
+export function numerosLivres(inicio: number, quantidade: number, emUso: Iterable<number>): number[] {
+  const usados = new Set(emUso);
+  const livres: number[] = [];
+  for (let n = inicio; n <= MAIOR_NUMERO_DE_MESA && livres.length < quantidade; n++) {
+    if (!usados.has(n)) livres.push(n);
+  }
+  return livres;
 }

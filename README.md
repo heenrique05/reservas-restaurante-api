@@ -1,8 +1,14 @@
-# API de Reservas de Restaurante
+# Império da Brasa: sistema de reservas
+
+**Site no ar:** https://imperio-da-brasa.onrender.com
+**Documentação da API (Swagger):** https://imperio-da-brasa-api.onrender.com/docs
+**Painel do restaurante:** https://imperio-da-brasa.onrender.com/painel (botão "Entrar como visitante")
+
+> No plano grátis do Render, a API dorme depois de 15 minutos parada. O primeiro acesso pode levar até 1 minuto.
 
 API para um restaurante receber reservas online e diminuir as faltas. O cliente reserva pela página pública e paga um sinal por Pix. O restaurante acompanha tudo num painel com o mapa de mesas, a lista de espera e um relatório.
 
-> Projeto em desenvolvimento. Estou construindo por etapas, e cada etapa vira um commit.
+> Construído por etapas, uma por commit. Falta o pagamento do sinal por Pix.
 
 ## O que o sistema vai fazer
 
@@ -209,7 +215,7 @@ O service depende de uma interface de repositório, e não do Knex direto. Por i
 - [x] Mesas e equipe pelo painel (só o dono altera), com cadastro de várias mesas de uma vez
 - [x] Senha forte, conta de demonstração só leitura e script pra limpar dados de teste
 - [x] Pronto pra produção: limite de tentativas, testes no GitHub Actions e deploy no Render
-- [ ] Publicação
+- [x] Publicação no Render, com o banco no Neon
 
 ## Publicação (Render + Neon)
 

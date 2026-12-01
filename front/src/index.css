@@ -12,7 +12,6 @@
   --brasa-escura: #dcc08a; /* hover */
   --sobre-ouro: #11110f; /* texto em cima do dourado */
   --fogo: #d85a19; /* o laranja da brasa */
-  --creme: #e9e3d8; /* seções claras */
   --oliva: #9cc078;
   --linha: #2e2c27;
   --erro: #ff8f7f;
@@ -587,7 +586,7 @@ a:hover > .seta, button:hover > .seta { transform: translateX(5px); }
 .manifesto {
   position: relative; display: grid; grid-template-columns: 1fr 2.1fr 1fr; gap: 70px; align-items: start;
   padding: 140px max(5vw, calc((100vw - 1380px) / 2));
-  color: #171714; background: var(--creme); overflow: hidden;
+  overflow: hidden;
 }
 .manifesto h2 em { color: #b84413; }
 .frase-pequena { margin: 0 0 10px; color: #7c766b; font-family: var(--fonte-titulo); font-size: 1.3rem; }
@@ -645,7 +644,7 @@ a:hover > .seta, button:hover > .seta { transform: translateX(5px); }
 .cardapio-nota a { color: #d7d1c5; font-size: 0.68rem; letter-spacing: 0.14em; text-transform: uppercase; text-decoration: none; border-bottom: 1px solid #a34518; padding-bottom: 4px; }
 
 /* ---------- 04 A casa ---------- */
-.historia { display: grid; grid-template-columns: 1.1fr 0.9fr; min-height: 720px; color: #1a1916; background: #ded7ca; }
+.historia { display: grid; grid-template-columns: 1.1fr 0.9fr; min-height: 720px; }
 .historia-foto {
   min-height: 570px;
   background: linear-gradient(90deg, transparent 55%, rgba(15, 15, 13, 0.15)), url('./assets/imperio-brasa.webp') 78% center / cover;
@@ -812,4 +811,32 @@ th { font-size: 0.6rem; font-weight: 500; letter-spacing: 0.18em; text-transform
   .brasas, .confete { display: none; }
   .hero-foto, .hero h1, .hero .sobrescrito, .hero-texto, .hero-acoes, .hero-explorar i, .faixa-fogo div,
   .orbita::after, .prato, .tela, .entrar-foto img { animation: none; }
+}
+
+/* ---------- Tudo escuro, no clima da brasa (sem seções claras) ---------- */
+.manifesto {
+  color: var(--tinta);
+  background:
+    radial-gradient(ellipse 45% 70% at 82% 40%, rgba(216, 90, 25, 0.16), transparent 70%),
+    radial-gradient(ellipse 60% 50% at 10% 100%, rgba(197, 166, 105, 0.06), transparent 70%),
+    #0e0d0b;
+  border-top: 1px solid #1d1c19;
+}
+.manifesto h2 em { color: var(--fogo); }
+.frase-pequena { color: #8b877f; }
+.texto-corrido { color: #a19c92; }
+.link-seta.escuro { color: #f4f0e8; }
+.secao-rotulo { color: #8b877f; }
+.orbita { border-color: rgba(216, 90, 25, 0.6); box-shadow: 0 0 80px -20px rgba(216, 90, 25, 0.45), inset 0 0 60px -30px rgba(216, 90, 25, 0.5); }
+.orbita::before, .orbita::after { border-color: rgba(197, 166, 105, 0.18); }
+
+.historia { color: var(--tinta); background: #0d0c0b; }
+.historia-foto { filter: none; background: linear-gradient(90deg, transparent 60%, #0d0c0b), url('./assets/imperio-brasa.webp') 78% center / cover; }
+.historia-conteudo { background: radial-gradient(ellipse 80% 60% at 0% 50%, rgba(216, 90, 25, 0.12), transparent 70%); }
+.citacao { color: var(--tinta); }
+.assinatura { color: #8b877f; }
+.botao-escuro { color: var(--sobre-ouro); background: var(--brasa); border-color: var(--brasa); }
+.botao-escuro:hover { color: #fff; background: var(--fogo); border-color: var(--fogo); }
+@media (max-width: 900px) {
+  .historia-foto { background: linear-gradient(0deg, #0d0c0b, transparent 40%), url('./assets/imperio-brasa.webp') 78% center / cover; }
 }

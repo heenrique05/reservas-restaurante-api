@@ -6,7 +6,7 @@ import { Confirmacao } from '../componentes/Confirmacao';
 import { EscolhaDia } from '../componentes/EscolhaDia';
 import { FormularioCliente } from '../componentes/FormularioCliente';
 import { GradeHorarios } from '../componentes/GradeHorarios';
-import { Marca } from '../componentes/Logo';
+import { Logo, Marca } from '../componentes/Logo';
 import fotoImperio from '../assets/imperio-brasa.webp';
 import {
   dataHoraIso,
@@ -314,8 +314,8 @@ export function Reservar() {
       </section>
 
       <footer className="rodape-site">
-        <a className="rodape-marca" href="#inicio">
-          Império
+        <a className="marca-link rodape-marca" href="#inicio" aria-label="Império da Brasa, início">
+          <Logo className="logo-rodape" />
         </a>
         <p>Onde há fogo, há história.</p>
         <div className="rodape-meta">

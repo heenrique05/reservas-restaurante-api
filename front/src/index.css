@@ -45,22 +45,21 @@ button, input, select, textarea { font: inherit; color: inherit; }
   gap: 28px;
 }
 
-/* Marca: chama + IMPÉRIO */
+/* Marca: monograma IB + IMPÉRIO */
 .marca-link { text-decoration: none; color: inherit; }
-.marca-completa { display: inline-flex; align-items: center; gap: 12px; }
-.marca-completa .chama { filter: drop-shadow(0 0 14px rgba(216, 90, 25, 0.55)); animation: tremer 2.6s ease-in-out infinite; transform-origin: 50% 90%; }
+.marca-completa { display: inline-flex; align-items: center; }
+.marca-sigla {
+  margin-right: 11px; padding-right: 11px; border-right: 1px solid rgba(197, 166, 105, 0.35);
+  color: var(--brasa); font-family: var(--fonte-titulo); font-size: 1.9rem; line-height: 0.85;
+  transition: color 0.3s, text-shadow 0.3s;
+}
+.marca-link:hover .marca-sigla, .modo-fogo .marca-sigla { color: var(--fogo); text-shadow: 0 0 18px rgba(216, 90, 25, 0.6); }
 .marca-texto { line-height: 1; }
 .marca-nome {
   margin: 0; color: #fff;
   font-family: var(--fonte-forte); font-weight: 600; font-size: 1.2rem; letter-spacing: 0.34em; text-transform: uppercase;
 }
 .marca-slogan { margin: 6px 0 0; color: #b9b4a9; font-size: 0.5rem; letter-spacing: 0.4em; text-transform: uppercase; }
-.marca-completa.pequena .chama { animation: none; }
-@keyframes tremer {
-  0%, 100% { transform: scale(1) rotate(0deg); }
-  30% { transform: scale(1.03, 0.98) rotate(-1.5deg); }
-  60% { transform: scale(0.98, 1.03) rotate(1.2deg); }
-}
 @keyframes surgir { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
 
 /* Confete dourado na reserva */
@@ -72,7 +71,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 @media (prefers-reduced-motion: reduce) {
   .confete { display: none; }
-  .marca-completa .chama, .horario { animation: none; }
+  .horario { animation: none; }
 }
 .subtitulo { margin: 0; color: var(--tinta-suave); }
 
@@ -839,4 +838,10 @@ th { font-size: 0.6rem; font-weight: 500; letter-spacing: 0.18em; text-transform
 .botao-escuro:hover { color: #fff; background: var(--fogo); border-color: var(--fogo); }
 @media (max-width: 900px) {
   .historia-foto { background: linear-gradient(0deg, #0d0c0b, transparent 40%), url('./assets/imperio-brasa.webp') 78% center / cover; }
+}
+
+/* "IB" no centro do círculo de O ritual, como no Figma */
+.orbita span {
+  color: var(--fogo); font-family: var(--fonte-forte); font-size: 3.2rem; font-weight: 600; letter-spacing: 0.02em;
+  text-shadow: 0 0 30px rgba(216, 90, 25, 0.55);
 }

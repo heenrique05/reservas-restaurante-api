@@ -6,7 +6,7 @@ import { Confirmacao } from '../componentes/Confirmacao';
 import { EscolhaDia } from '../componentes/EscolhaDia';
 import { FormularioCliente } from '../componentes/FormularioCliente';
 import { GradeHorarios } from '../componentes/GradeHorarios';
-import { Logo, Marca } from '../componentes/Logo';
+import { Emblema, Logo, Marca } from '../componentes/Logo';
 import fotoImperio from '../assets/imperio-brasa.webp';
 import {
   dataHoraIso,
@@ -226,7 +226,7 @@ export function Reservar() {
           </a>
         </div>
         <div className="orbita" aria-hidden="true">
-          <span>IB</span>
+          <Emblema className="orbita-chama" />
         </div>
       </section>
 

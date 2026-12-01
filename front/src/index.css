@@ -839,11 +839,9 @@ th { font-size: 0.6rem; font-weight: 500; letter-spacing: 0.18em; text-transform
   .historia-foto { background: linear-gradient(0deg, #0d0c0b, transparent 40%), url('./assets/imperio-brasa.webp') 78% center / cover; }
 }
 
-/* "IB" no centro do círculo de O ritual, como no Figma */
-.orbita span {
-  color: var(--fogo); font-family: var(--fonte-forte); font-size: 3.2rem; font-weight: 600; letter-spacing: 0.02em;
-  text-shadow: 0 0 30px rgba(216, 90, 25, 0.55);
-}
+/* A chama do logo no centro do círculo de O ritual */
+.orbita-chama { width: 30%; filter: drop-shadow(0 0 22px rgba(216, 90, 25, 0.6)); }
+.orbita-chama .logo-recorte { fill: #120f0c; }
 
 /* Tamanhos do logo em cada lugar */
 .logo-rodape { width: 230px; }
